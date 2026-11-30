@@ -178,7 +178,9 @@ module tb_core;
 
             // A2 no X/Z on outputs after reset
             //    SVA: assert property (@(posedge clk) disable iff (!rst_n) !$isunknown({ev_ready, done, spike, acc}));
-            assert (!$isunknown({ev_ready, done, spike, acc})) else begin err_assert++; $error("A2 X on outputs"); end
+            //    (checked per signal: Icarus misreports $isunknown on this concatenation)
+            assert (!$isunknown(ev_ready) && !$isunknown(done) && !$isunknown(spike) && !$isunknown(acc))
+                else begin err_assert++; $error("A2 X on outputs"); end
 
             // A3 done is a 1-clock pulse
             //    SVA: assert property (@(posedge clk) disable iff (!rst_n) done |=> !done);
@@ -238,7 +240,7 @@ module tb_core;
         if (dut.p_valid && dut.state == FIRE && dut.v_rd == ONE) cov_v_at_one++;
         if (dut.p_valid && dut.state == OUT && dut.spike[dut.p_i])
             for (int j = 0; j < N_OUT; j++) begin
-                cov_tmp = longint'(dut.acc[j]) + longint'(dut.wo_rd[j]);
+                cov_tmp = longint'(dut.acc[j]) + longint'(w_out_t'(dut.wo_row[j*W_OUT_W +: W_OUT_W]));
                 if (cov_tmp >  dut.acc_lim[j])          cov_acc_clamp_pos++;
                 if (cov_tmp < -longint'(dut.acc_lim[j])) cov_acc_clamp_neg++;
             end

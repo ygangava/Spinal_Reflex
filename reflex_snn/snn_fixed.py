@@ -244,6 +244,7 @@ def export_golden(reflex: SNNFixedReflex, out_dir):
     #   file            lines        width  address               what
     #   w_in.hex        56·64        16 b   e·64 + i              ROM: channel e, neuron i (Q9.6)
     #   w_out.hex       64·7         16 b   i·7 + j               ROM: neuron i, joint j (frac 16)
+    #   w_out_row.hex   64           112 b  i                     same ROM, one row per neuron, joint 0 in the LSBs (RTL)
     #   acc_limit.hex   7            24 b   j                     per-joint clamp
     #   events.hex      T·56         8 b    t·56 + e              INPUT: count on channel e at tick t
     #   spike.hex       T            64 b   t                     EXPECT: bit i = neuron i spiked
@@ -262,6 +263,10 @@ def export_golden(reflex: SNNFixedReflex, out_dir):
     # Weight ROMs: the stored formats (w_in at .6, not the << 6 version; the shift is wires in RTL)
     write("w_in.hex", to_hex(fm.w_in_rom, fmt["w_in"]["total"]))
     write("w_out.hex", to_hex(fm.w_out_q, fmt["w_out"]["total"]))
+    # Row layout for the RTL: one read gives all 7 joints of a neuron (no i*7 multiply, BRAM-friendly). Joint 6 first in
+    # the string = most significant bits, so bits [16j+15 : 16j] hold joint j.
+    w_out_hex = np.array(to_hex(fm.w_out_q, fmt["w_out"]["total"])).reshape(fm.w_out_q.shape)
+    write("w_out_row.hex", ["".join(row[::-1]) for row in w_out_hex])
     write("acc_limit.hex", to_hex(fm.acc_limit_q, fmt["acc"]["total"]))
 
     # Inputs: event counts per tick, ON 0–27 then OFF 28–55 (same order as layer_step_fixed)

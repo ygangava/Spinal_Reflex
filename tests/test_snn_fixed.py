@@ -86,15 +86,16 @@ def test_fire_subtract_reset_at_exact_threshold():
     assert v.tolist() == [4095, 0, 9000 - 4096]             # one spike per tick, the rest stays
 
 
-def test_lif_p1_matches_float():
-    # P1 with the quantized weight: 0.3 → 19/64. Integer and float must spike on the same ticks.
-    v, vf, a, b = np.zeros(1, np.int64), 0.0, [], []
-    for k in range(60):
-        v, s = F.lif_step_fixed(v, np.int64(19 << 6))
-        vf, sf = lif_step(vf, 19 / 64, 0.9375)
-        a += [k] if s[0] else []
-        b += [k] if sf else []
-    assert a == b and len(a) > 5
+# Commented out with lif_step_fixed (unused in snn_fixed.py). P1 is still checked in RTL by tb_pkg.
+# def test_lif_p1_matches_float():
+#     # P1 with the quantized weight: 0.3 → 19/64. Integer and float must spike on the same ticks.
+#     v, vf, a, b = np.zeros(1, np.int64), 0.0, [], []
+#     for k in range(60):
+#         v, s = F.lif_step_fixed(v, np.int64(19 << 6))
+#         vf, sf = lif_step(vf, 19 / 64, 0.9375)
+#         a += [k] if s[0] else []
+#         b += [k] if sf else []
+#     assert a == b and len(a) > 5
 
 
 # ================================================================ layer / output

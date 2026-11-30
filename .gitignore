@@ -17,3 +17,4 @@ yash_notes/
 
 # compiled simulations (iverilog -o)
 rtl/build/
+rtl/synth/out/

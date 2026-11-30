@@ -19,13 +19,13 @@ module snn_core import snn_pkg::*; #(
 
     // storage
     w_in_t  w_in_rom  [N_IN*N_HID];   // addr e*64 + i
-    w_out_t w_out_rom [N_HID*N_OUT];  // addr n*7 + j
+    logic [N_OUT*W_OUT_W-1:0] w_out_row [N_HID];   // row n = 7 joints, joint j in bits [16j+15:16j]
     acc_t   acc_lim   [N_OUT];
     v_t     v_mem     [N_HID];
 
     initial begin
         $readmemh({MEM_DIR, "w_in.hex"},      w_in_rom);
-        $readmemh({MEM_DIR, "w_out.hex"},     w_out_rom);
+        $readmemh({MEM_DIR, "w_out_row.hex"}, w_out_row);
         $readmemh({MEM_DIR, "acc_limit.hex"}, acc_lim);
     end
 
@@ -39,7 +39,7 @@ module snn_core import snn_pkg::*; #(
     logic [5:0] p_i;
     v_t         v_rd;
     w_in_t      w_rd;
-    w_out_t     wo_rd [N_OUT];
+    logic [N_OUT*W_OUT_W-1:0] wo_row;   // one read = whole row (no i*7 multiply)
 
     logic in_pass, pass_done;
     assign in_pass   = (state == LEAK) || (state == ADD) || (state == FIRE) || (state == OUT);
@@ -91,8 +91,7 @@ module snn_core import snn_pkg::*; #(
             p_i     <= i[5:0];
             v_rd    <= v_mem[i[5:0]];
             w_rd    <= w_in_rom[{e, i[5:0]}];
-            for (int j = 0; j < N_OUT; j++)
-                wo_rd[j] <= w_out_rom[i[5:0]*N_OUT + j];
+            wo_row  <= w_out_row[i[5:0]];
 
             // stage 2: compute + write back
             if (p_valid) begin
@@ -105,7 +104,7 @@ module snn_core import snn_pkg::*; #(
                     end
                     OUT: if (spike[p_i])
                         for (int j = 0; j < N_OUT; j++)
-                            acc[j] <= acc_add(wo_rd[j], acc[j], acc_lim[j]);
+                            acc[j] <= acc_add(w_out_t'(wo_row[j*W_OUT_W +: W_OUT_W]), acc[j], acc_lim[j]);
                     default: ;
                 endcase
             end
