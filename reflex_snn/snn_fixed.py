@@ -93,13 +93,13 @@ def fire_fixed(v):
     return v - ONE * spike, spike     # subtract reset (bool → 0/1)
 
 
-def lif_step_fixed(v, current):
-    """One neuron tick with a single input add (handy for small tests like P1). Returns (v_new, spike bool).
+# def lif_step_fixed(v, current):
+#     """One neuron tick with a single input add (handy for small tests like P1). Returns (v_new, spike bool).
 
-    Same as layer_step_fixed with exactly one event: leak → saturating add → fire.
-    """
-    v_new = sat(leak_fixed(v) + current, FMT["v"]["total"])      # 24-bit register
-    return fire_fixed(v_new)
+#     Same as layer_step_fixed with exactly one event: leak → saturating add → fire.
+#     """
+#     v_new = sat(leak_fixed(v) + current, FMT["v"]["total"])      # 24-bit register
+#     return fire_fixed(v_new)
 
 
 def layer_step_fixed(v, on, off, w_in_q):
@@ -272,7 +272,8 @@ def export_golden(reflex: SNNFixedReflex, out_dir):
 
     # Expected outputs
     spikes = np.array(tr["spike"])                                  # (T, 64) bool → one 64-bit mask per tick
-    write("spike.hex", [f"{sum(1 << i for i in np.flatnonzero(row)):016x}" for row in spikes])
+    # int(i): numpy int64 `1 << 63` overflows to negative → "-6fff…" breaks $readmemh (found by the RTL replay)
+    write("spike.hex", [f"{sum(1 << int(i) for i in np.flatnonzero(row)):016x}" for row in spikes])
     write("acc.hex", to_hex(np.array(tr["acc"]), fmt["acc"]["total"]))
     write("v.hex", to_hex(np.array(tr["v"]), fmt["v"]["total"]))
 
