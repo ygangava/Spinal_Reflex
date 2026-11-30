@@ -4,7 +4,7 @@ import numpy as np
 
 from disturbance import Push
 from osc import run_episode, DT
-from reflex import OracleReflex
+from reflexes.reflex import OracleReflex
 
 IMPULSE = 4.0                    # N*s
 DURATIONS_MS = (20, 80, 150, 300)

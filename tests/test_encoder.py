@@ -2,7 +2,7 @@
 # Output hold: moves by delta per event, holds between events, inverts the encoder
 import numpy as np
 
-from encoder import SendOnDelta, OutputHold
+from reflexes.encoder import SendOnDelta, OutputHold
 
 # Powers of two, so threshold sums are exact in floating point
 THETA = np.array([0.5, 0.25, 1.0])

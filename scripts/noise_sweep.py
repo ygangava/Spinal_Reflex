@@ -24,11 +24,11 @@ FLOOR_SIGMAS = 6   # thresholds >= 6 sigma of each feature's noise: calm noise a
 
 def make_reflex(name, q_std, dq_std):
     from osc import DT
-    from reflex import NoReflex
-    from mlp_reflex import MLPModel, MLPReflex
-    from delta_mlp_reflex import DeltaMLPReflex, feature_noise
-    from observer_reflex import MomentumObserver
-    from snn import SNNModel, SNNReflex
+    from reflexes.reflex import NoReflex
+    from reflexes.mlp_reflex import MLPModel, MLPReflex
+    from reflexes.delta_mlp_reflex import DeltaMLPReflex, feature_noise
+    from reflexes.observer_reflex import MomentumObserver
+    from reflex_snn.snn import SNNModel, SNNReflex
     if name == "OSC":
         return NoReflex()
     if name.startswith("Observer"):
@@ -62,7 +62,7 @@ def parse_only(controllers):
 
 def run_one(job):
     from osc import run_episode, DT
-    from reflex import NoisyObs
+    from reflexes.reflex import NoisyObs
     kind, p, name, dq_std, seed = job
     q_std = dq_std * DT / np.sqrt(2)
     inner = make_reflex(name, q_std, dq_std)

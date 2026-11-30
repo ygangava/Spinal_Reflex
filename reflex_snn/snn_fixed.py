@@ -10,10 +10,10 @@ Float side (snn.py)              Fixed side (this file)
 """
 import numpy as np
 
-from reflex import Reflex
-from mlp_reflex import CausalFeatures
-from encoder import SendOnDelta
-from snn import SNNModel
+from reflexes.reflex import Reflex
+from reflexes.mlp_reflex import CausalFeatures
+from reflexes.encoder import SendOnDelta
+from reflex_snn.snn import SNNModel
 
 
 # frac = fraction bits (LSB = 2**-frac), total = all bits incl. sign. Decided 2026-11-29 (SNN_LEARN.md 8.2).
@@ -293,8 +293,8 @@ def export_golden(reflex: SNNFixedReflex, out_dir):
 
 
 # ---------------------------------------------------------------- main: check fixed vs float, then export
-#   python -m snn_fixed                 closed-loop check (val seed 100) + golden export
-#   python -m snn_fixed --export-only   just the golden export (~seconds)
+#   python -m reflex_snn.snn_fixed                 closed-loop check (val seed 100) + golden export
+#   python -m reflex_snn.snn_fixed --export-only   just the golden export (~seconds)
 
 GOLDEN_DIR = "runs/golden"                 # gitignored: regenerate with one command after any retrain
 OPERATING_POINTS = [0.0, 1e-3]             # dq noise σ (rad/s): clean, and the realistic floor (decision 5)
@@ -303,9 +303,9 @@ OPERATING_POINTS = [0.0, 1e-3]             # dq noise σ (rad/s): clean, and the
 def _make(dq, fixed):
     """Float or fixed SNN for noise level dq (with the 6σ floor when dq > 0), wrapped in sensor noise."""
     from osc import DT
-    from reflex import NoisyObs
-    from snn import SNNReflex
-    from delta_mlp_reflex import feature_noise
+    from reflexes.reflex import NoisyObs
+    from reflex_snn.snn import SNNReflex
+    from reflexes.delta_mlp_reflex import feature_noise
     m = SNNModel.load("models/snn.npz")
     q = dq * DT / np.sqrt(2)                                     # q noise tied to dq, as in noise_sweep
     floor = 6 * feature_noise(q, dq, DT) if dq > 0 else None     # same floor rule as noise_sweep

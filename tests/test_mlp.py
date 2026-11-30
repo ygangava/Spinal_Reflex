@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mlp_reflex import CausalFeatures, MLPModel, MLPReflex, features_from_log
+from reflexes.mlp_reflex import CausalFeatures, MLPModel, MLPReflex, features_from_log
 
 
 def model(mode="history"):
@@ -58,7 +58,7 @@ def test_mlp_ignores_tick_and_privileged_teacher_and_resets_history():
 def test_previous_torque_is_applied_torque_not_unlimited_command():
     from disturbance import Push
     from osc import DT, run_episode
-    from reflex import Reflex
+    from reflexes.reflex import Reflex
 
     class TorqueRecorder(Reflex):
         def __init__(self):

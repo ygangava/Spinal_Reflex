@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from snn import lif_step, layer_step, output_step, snn_step, SNNModel, SNNReflex
+from reflex_snn.snn import lif_step, layer_step, output_step, snn_step, SNNModel, SNNReflex
 
 # Torch is only needed for training. If it's missing, the NumPy tests still run and the torch ones skip.
 try:
@@ -201,7 +201,7 @@ def test_reflex_calm_is_silent():
 # Online reflex == offline path used for training (features_from_log -> encode -> snn_step -> clip).
 # This is the training/inference boundary: if it breaks, the trained weights see different events online.
 def test_reflex_matches_offline_training_path():
-    from mlp_reflex import features_from_log
+    from reflexes.mlp_reflex import features_from_log
     from scripts.snn_data import encode
     m, log = make_model(), random_log()
     T = len(log["q"])
@@ -259,7 +259,7 @@ def test_reflex_ignores_teacher():
 @needs_torch
 @pytest.mark.parametrize("dtype", ["float32", "float64"])
 def test_spikefn_forward(dtype):
-    from snn_torch import SpikeFn
+    from reflex_snn.snn_torch import SpikeFn
     x = torch.tensor([-0.5, -1e-6, 0.0, 0.3], dtype=getattr(torch, dtype))
     s = SpikeFn.apply(x)
     assert s.dtype == x.dtype
@@ -269,7 +269,7 @@ def test_spikefn_forward(dtype):
 # Backward: .sum() makes grad_out = 1, so x.grad is the surrogate itself, 1/(1+10|x|)²
 @needs_torch
 def test_spikefn_backward_is_surrogate():
-    from snn_torch import SpikeFn
+    from reflex_snn.snn_torch import SpikeFn
     x = torch.tensor([-0.1, 0.0, 0.3], dtype=torch.float64, requires_grad=True)
     SpikeFn.apply(x).sum().backward()
     assert torch.allclose(x.grad, torch.tensor([0.25, 1.0, 0.0625], dtype=torch.float64))
@@ -278,7 +278,7 @@ def test_spikefn_backward_is_surrogate():
 # Backward multiplies by grad_out (chain rule), it doesn't replace it
 @needs_torch
 def test_spikefn_backward_scales_with_grad_out():
-    from snn_torch import SpikeFn
+    from reflex_snn.snn_torch import SpikeFn
     x = torch.tensor([-0.1, 0.0, 0.3], dtype=torch.float64, requires_grad=True)
     (3.0 * SpikeFn.apply(x)).sum().backward()
     assert torch.allclose(x.grad, 3.0 * torch.tensor([0.25, 1.0, 0.0625], dtype=torch.float64))
@@ -287,7 +287,7 @@ def test_spikefn_backward_scales_with_grad_out():
 # P1 in torch: same spikes and same v as NumPy, every tick
 @needs_torch
 def test_lif_torch_matches_numpy_p1():
-    from snn_torch import lif_step_torch
+    from reflex_snn.snn_torch import lif_step_torch
     v_t, v_n = torch.zeros(1, dtype=torch.float64), 0.0
     for _ in range(20):
         v_t, s_t = lif_step_torch(v_t, torch.tensor([0.3], dtype=torch.float64), BETA)
@@ -299,7 +299,7 @@ def test_lif_torch_matches_numpy_p1():
 # Random batch of 64 neurons over 200 ticks: torch == NumPy
 @needs_torch
 def test_lif_torch_matches_numpy_random():
-    from snn_torch import lif_step_torch
+    from reflex_snn.snn_torch import lif_step_torch
     rng = np.random.default_rng(4)
     cur = rng.normal(0.1, 0.5, (200, 3, H))      # (ticks, batch, neurons)
     v_n = np.zeros((3, H))
@@ -315,7 +315,7 @@ def test_lif_torch_matches_numpy_random():
 # (Not detached it would be beta·(1 - surrogate), which is ~0 for neurons near threshold.)
 @needs_torch
 def test_lif_torch_reset_is_detached():
-    from snn_torch import lif_step_torch
+    from reflex_snn.snn_torch import lif_step_torch
     v = torch.tensor([0.5, 1.0 / BETA, 1.2], dtype=torch.float64, requires_grad=True)   # middle lands exactly on 1
     v_new, _ = lif_step_torch(v, torch.zeros(3, dtype=torch.float64), BETA)
     v_new.sum().backward()
@@ -325,7 +325,7 @@ def test_lif_torch_reset_is_detached():
 # The spike's gradient w.r.t. the input current is the surrogate at (beta·v + current − 1)
 @needs_torch
 def test_lif_torch_spike_grad_wrt_current():
-    from snn_torch import lif_step_torch, SpikeFn
+    from reflex_snn.snn_torch import lif_step_torch, SpikeFn
     v = torch.tensor([0.2, 0.9, 1.5], dtype=torch.float64)
     cur = torch.tensor([0.1, 0.2, 0.0], dtype=torch.float64, requires_grad=True)
     _, s = lif_step_torch(v, cur, BETA)
@@ -391,7 +391,7 @@ def test_masked_mse_ignores_padding():
 # With a floor, SNNReflex folds θ/θ_k into W_in; training scales the event counts by the same ratio instead.
 # Both must give the same torque (same boundary as test_reflex_matches_offline_training_path, now with a floor).
 def test_reflex_with_floor_matches_training_path():
-    from mlp_reflex import features_from_log
+    from reflexes.mlp_reflex import features_from_log
     from scripts.snn_data import encode
     m, log = make_model(), random_log()
     theta_k = m.k * m.x_scale

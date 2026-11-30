@@ -44,9 +44,9 @@ def main_controllers(delay=1):
 
 def episode_kwargs(c):
     from osc import DT, HIGH_KP_GAINS
-    from reflex import OracleReflex
-    from mlp_reflex import MLPModel, MLPReflex
-    from observer_reflex import MomentumObserver
+    from reflexes.reflex import OracleReflex
+    from reflexes.mlp_reflex import MLPModel, MLPReflex
+    from reflexes.observer_reflex import MomentumObserver
     if c["kind"] == "highkp":
         return {"gains": HIGH_KP_GAINS}
     if c["kind"] == "mlp":
@@ -127,7 +127,7 @@ def observer_op_counts(n=7):
 # ---------------------------------------------------------------- step 7: ablation
 def ablate(args):
     from osc import run_episode, DT
-    from observer_reflex import MomentumObserver
+    from reflexes.observer_reflex import MomentumObserver
     p = sustained_pushes(0, DT)[13]
     t_end = (p.end_tick + 600) * DT
     after = slice(p.end_tick + 100, None)

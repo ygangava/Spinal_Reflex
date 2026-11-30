@@ -1,5 +1,5 @@
 # Baseline matrix, no learning: OSC, high-KP OSC, and the oracle at 0/5/25 ms on impacts, sustained pushes
-# and slow presses. Writes runs/baseline/results.csv (one row per episode) and renders/baseline.png.
+# and slow presses. Writes runs/baseline/results.csv (one row per episode) and results/renders/baseline.png.
 # Run from the project root: python -m scripts.baseline        (add --plot-only to re-plot from the CSV)
 import csv
 import os
@@ -15,7 +15,7 @@ import numpy as np
 
 SEED = 0
 OUT_CSV = "runs/baseline/results.csv"
-OUT_PNG = "renders/baseline.png"
+OUT_PNG = "results/renders/baseline.png"
 
 # Controller name -> run_episode kwargs. Oracle delays are in ms, converted to ticks in the worker
 CONTROLLERS = {
@@ -30,7 +30,7 @@ CONTROLLERS = {
 def episode(job):
     # One (push set, push, controller) episode -> metrics. Imports here so each worker loads its own MuJoCo model
     from osc import run_episode, DT, TAU_MAX, HIGH_KP_GAINS
-    from reflex import OracleReflex
+    from reflexes.reflex import OracleReflex
     set_name, p, ctrl = job
     spec = CONTROLLERS[ctrl]
     kw = {}

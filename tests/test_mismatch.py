@@ -4,7 +4,7 @@ import pytest
 
 import osc
 from disturbance import sustained_pushes
-from observer_reflex import MomentumObserver
+from reflexes.observer_reflex import MomentumObserver
 from osc import run_episode, plant_mismatch, DT
 
 P = sustained_pushes(0, DT)[0]

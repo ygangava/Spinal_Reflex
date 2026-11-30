@@ -24,7 +24,7 @@ os.environ.setdefault("MPLCONFIGDIR", "/tmp/spinal-reflex-matplotlib")
 import numpy as np
 
 from disturbance import Push, grid_pushes, heldout_pushes, jittered, sustained_pushes, press_pushes
-from mlp_reflex import MLPModel, MLPReflex, features_from_log
+from reflexes.mlp_reflex import MLPModel, MLPReflex, features_from_log
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models/mlp_history.npz"
@@ -66,7 +66,7 @@ def heldout_cases(seeds, dt, include_press=True):
 
 def collect_episode(job):
     from osc import run_episode, DT
-    from reflex import OracleReflex
+    from reflexes.reflex import OracleReflex
     seed, kind, p, controller, model_path, mode = job
     kw = {}
     if controller == "oracle":
@@ -99,7 +99,7 @@ def provenance():
     def git(*args, cwd=ROOT):
         return subprocess.run(["git", *args], cwd=cwd, capture_output=True,
                               text=True, check=True).stdout.strip()
-    files = ("osc.py", "disturbance.py", "reflex.py", "mlp_reflex.py", "scripts/mlp.py")
+    files = ("osc.py", "disturbance.py", "reflexes/reflex.py", "reflexes/mlp_reflex.py", "scripts/mlp.py")
     return {"base_commit": git("rev-parse", "HEAD"),
             "menagerie_commit": git("rev-parse", "HEAD", cwd=ROOT / "mujoco_menagerie"),
             "source_sha256": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files}}
@@ -219,7 +219,7 @@ def train(args):
 
 def evaluate_episode(job):
     from osc import run_episode, DT, HIGH_KP_GAINS, TAU_MAX
-    from reflex import OracleReflex
+    from reflexes.reflex import OracleReflex
     seed, kind, p, controller, model_path, delay, keep_trace = job
     kw = {}
     if controller == "High-KP OSC":

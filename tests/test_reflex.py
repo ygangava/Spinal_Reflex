@@ -5,7 +5,7 @@ import pytest
 
 from disturbance import Push
 from osc import run_episode, DT, m, d
-from reflex import Reflex, NoReflex, OracleReflex
+from reflexes.reflex import Reflex, NoReflex, OracleReflex
 
 TAU = np.array([0.5, -0.5, 0.2, 0.0, 0.1, 0.0, 0.0])
 EST = np.arange(7, dtype=float)

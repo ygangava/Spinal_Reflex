@@ -17,7 +17,7 @@ for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THRE
 
 import numpy as np
 
-from encoder import SendOnDelta
+from reflexes.encoder import SendOnDelta
 from scripts.mlp import development_cases, parallel
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,14 +31,14 @@ SPLITS = {"train": (0, 1, 2), "val": (100,)}
 def collect_episode(job):
     # Imports inside: each worker process starts fresh ("spawn" pool).
     from osc import run_episode, DT
-    from reflex import OracleReflex
-    from mlp_reflex import features_from_log
+    from reflexes.reflex import OracleReflex
+    from reflexes.mlp_reflex import features_from_log
     seed, kind, p, controller = job
     kw = {"reflex": OracleReflex(), "reflex_delay": 5} if controller == "oracle" else {}
     if controller == "snn":
         # DAgger: the student drives, so the data shows the states ITS mistakes lead to (e.g. not letting go
         # after release). The label is still the teacher -JᵀF, which is 0 once the push is over.
-        from snn import SNNModel, SNNReflex
+        from reflex_snn.snn import SNNModel, SNNReflex
         kw = {"reflex": SNNReflex(SNNModel.load(SNN_PATH)), "reflex_delay": 1}
     log = run_episode(p, t_end=(p.end_tick + POST + 10) * DT, **kw)
 
@@ -94,7 +94,7 @@ def encode(x0, x, theta):
 
 
 def summary():
-    from mlp_reflex import MLPModel
+    from reflexes.mlp_reflex import MLPModel
     x_scale = MLPModel.load(MLP_PATH).x_scale
     for name in SPLITS:
         eps = load(name)

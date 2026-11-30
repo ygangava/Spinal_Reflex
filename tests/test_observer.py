@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from disturbance import Push, sustained_pushes
-from observer_reflex import MomentumObserver
+from reflexes.observer_reflex import MomentumObserver
 from osc import DT, run_episode
 
 

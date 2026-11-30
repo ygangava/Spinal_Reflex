@@ -1,8 +1,8 @@
 import numpy as np
 
-from reflex import Reflex
-from mlp_reflex import CausalFeatures, MLPModel
-from encoder import SendOnDelta
+from reflexes.reflex import Reflex
+from reflexes.mlp_reflex import CausalFeatures, MLPModel
+from reflexes.encoder import SendOnDelta
 
 def feature_noise(q_std, dq_std, dt, tau_std=0.0):
     # Sensor noise std -> std of each of the 28 features (q - q0, dq, acc, tau_prev - hold).

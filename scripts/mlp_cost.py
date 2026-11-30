@@ -20,7 +20,7 @@ for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THRE
 
 import numpy as np
 
-from mlp_reflex import MLPModel, MLPReflex, features_from_log
+from reflexes.mlp_reflex import MLPModel, MLPReflex, features_from_log
 
 ROOT = Path(__file__).resolve().parents[1]
 

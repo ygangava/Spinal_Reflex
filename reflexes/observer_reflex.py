@@ -2,7 +2,7 @@ import mujoco
 import numpy as np
 
 from osc import MODEL, DT
-from reflex import Reflex
+from reflexes.reflex import Reflex
 
 '''
 The momentum observer works like this.

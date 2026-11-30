@@ -30,11 +30,11 @@ CONTROLLERS = ["OSC", "Observer K=100", "Observer K=1000", "MLP", "Delta MLP k=0
 
 def make_reflex(name):
     from osc import DT
-    from reflex import NoReflex, OracleReflex
-    from mlp_reflex import MLPModel, MLPReflex
-    from delta_mlp_reflex import DeltaMLPReflex
-    from observer_reflex import MomentumObserver
-    from snn import SNNModel, SNNReflex
+    from reflexes.reflex import NoReflex, OracleReflex
+    from reflexes.mlp_reflex import MLPModel, MLPReflex
+    from reflexes.delta_mlp_reflex import DeltaMLPReflex
+    from reflexes.observer_reflex import MomentumObserver
+    from reflex_snn.snn import SNNModel, SNNReflex
     if name == "OSC":
         return NoReflex(), 0
     if name == "SNN":

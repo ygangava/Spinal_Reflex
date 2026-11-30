@@ -4,9 +4,9 @@ import json
 
 import numpy as np
 
-from reflex import Reflex
-from mlp_reflex import CausalFeatures, FEATURE_SIZES
-from encoder import SendOnDelta
+from reflexes.reflex import Reflex
+from reflexes.mlp_reflex import CausalFeatures, FEATURE_SIZES
+from reflexes.encoder import SendOnDelta
 
 
 # leak+integrate, compare, subtract

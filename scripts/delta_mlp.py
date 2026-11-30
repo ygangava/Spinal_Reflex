@@ -15,9 +15,9 @@ KS = [None, 0.001, 0.003, 0.01, 0.03, 0.1, "SNN"]   # None = periodic MLP; "SNN"
 def run_one(job):
     # imports inside: each worker process starts fresh
     from osc import run_episode, DT
-    from mlp_reflex import MLPModel, MLPReflex
-    from delta_mlp_reflex import DeltaMLPReflex
-    from snn import SNNModel, SNNReflex
+    from reflexes.mlp_reflex import MLPModel, MLPReflex
+    from reflexes.delta_mlp_reflex import DeltaMLPReflex
+    from reflex_snn.snn import SNNModel, SNNReflex
 
     kind, p, k = job
     # load model; pick MLPReflex if k is None, the SNN if "SNN", else DeltaMLPReflex(model, k)

@@ -8,8 +8,8 @@ import numpy as np
 
 from osc import run_episode, DT
 from disturbance import sustained_pushes
-from mlp_reflex import MLPModel
-from snn import SNNModel, SNNReflex
+from reflexes.mlp_reflex import MLPModel
+from reflex_snn.snn import SNNModel, SNNReflex
 
 
 def random_model(seed=0, k=0.01, n=4):

@@ -3,7 +3,7 @@ import numpy as np
 
 from disturbance import sustained_pushes
 from osc import run_episode, DT
-from reflex import Reflex, NoisyObs, OracleReflex
+from reflexes.reflex import Reflex, NoisyObs, OracleReflex
 
 P = sustained_pushes(0, DT)[0]
 T_END = (P.end_tick + 100) * DT

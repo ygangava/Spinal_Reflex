@@ -15,11 +15,11 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from delta_mlp_reflex import feature_noise
-from mlp_reflex import MLPModel
+from reflexes.delta_mlp_reflex import feature_noise
+from reflexes.mlp_reflex import MLPModel
 from scripts.snn_data import encode, load
-from snn import SNNModel, snn_step
-from snn_torch import lif_step_torch
+from reflex_snn.snn import SNNModel, snn_step
+from reflex_snn.snn_torch import lif_step_torch
 
 ROOT = Path(__file__).resolve().parents[1]
 MLP_PATH = ROOT / "models/mlp_history.npz"

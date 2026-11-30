@@ -11,7 +11,7 @@ import json
 
 import numpy as np
 
-from reflex import Reflex
+from reflexes.reflex import Reflex
 
 
 FEATURE_SIZES = {"state": 14, "history": 28}

@@ -18,7 +18,7 @@ from dataclasses import asdict
 from collections import deque
 
 from disturbance import push, grid_pushes
-from reflex import NoReflex
+from reflexes.reflex import NoReflex
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.path.join(HERE, "mujoco_menagerie/franka_emika_panda/scene.xml")

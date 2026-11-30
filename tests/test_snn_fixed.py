@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-import snn_fixed as F
-from snn import lif_step, SNNModel, SNNReflex
+import reflex_snn.snn_fixed as F
+from reflex_snn.snn import lif_step, SNNModel, SNNReflex
 
 V_MAX = 2**23 - 1    # 24-bit v
 V_MIN = -2**23

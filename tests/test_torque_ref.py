@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from mlp_reflex import CausalFeatures, features_from_log
+from reflexes.mlp_reflex import CausalFeatures, features_from_log
 
 # The tau_prev channel's reference (SNN_LEARN.md Q7): "hold" = OSC torque at tick 0, "ff" = last tick's tau_ff.
 
@@ -60,7 +60,7 @@ def test_default_and_bad_ref():
 # Reflexes read the choice from the model's metadata; models saved before this change have no key -> "hold"
 @pytest.mark.parametrize("meta, expected", [({}, "hold"), ({"torque_ref": "ff"}, "ff")])
 def test_reflex_reads_torque_ref_from_metadata(meta, expected):
-    from snn import SNNModel, SNNReflex
+    from reflex_snn.snn import SNNModel, SNNReflex
     rng = np.random.default_rng(0)
     m = SNNModel(rng.normal(0, 0.3, (56, 64)), rng.normal(0, 0.05, (64, 7)), 0.9375, 0.1,
                  np.ones(28), np.ones(7), np.full(7, 12.0), {"dt": 0.001, "features": "history", **meta})
