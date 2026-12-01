@@ -30,6 +30,7 @@ Whole arm (pushes on link3–link7 + hand), added later:
 | `synth/ecp5_arm_leak8/` | same, with the accumulator leak (ACC_SHIFT 8) |
 | `rtl_arm/*_leak8*`, `rtl/*directed_leak8*`, `rtl/mutation_acc_leak.txt` | acc leak: bit-exact regression, directed clamp test, leak bug injection |
 | `data/acc_leak_arm_val.csv`, `figures/10b_acc_leak_val.*` | τ chosen on validation pushes (table T11) |
+| `data/acc_hold_arm_test.csv` | Paired seed-200/201 comparison of the constant leak and the 192 ms spike-triggered hold. Run `python -m scripts.report_acc_leak hold-test`. See [the experiment notes](../../docs/SNN_OUTPUT_LEAK.md). |
 
 | `rtl/tb_core_directed_skip*.log`, `rtl/mutation_calm_skip.txt`, `rtl/pre_skip/` | calm-tick skip: new directed test, skip-logic bug injection, logs of the core before the skip |
 | `synth/ecp5_pre_skip/` | synthesis before the calm-tick skip (`synth/ecp5/` = current core) |

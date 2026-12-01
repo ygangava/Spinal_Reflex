@@ -6,6 +6,8 @@
                                              τ is chosen here, never on test (rule: weakest leak with mean final ≤ 1 mm).
   python -m scripts.report_acc_leak hold-val --workers 8
       → runs/acc_hold_arm_val.csv: constant leak vs spike-triggered output hold, same validation cases.
+  python -m scripts.report_acc_leak hold-test --workers 8
+      → results/report/data/acc_hold_arm_test.csv: constant leak vs the fixed 192 ms hold on seeds 200 and 201.
 
 Finding that motivates it (scripts.report_eval): after many pushes the arm ends up displaced (final error ≈ peak).
 The 7 accumulators never leak, and once the arm is still the send-on-delta encoder sends no events, so the held
@@ -24,6 +26,8 @@ from scripts.mlp import parallel, heldout_cases
 
 OUT = Path("results/report/data")
 SHIFTS = [None, 10, 8, 7, 6, 5]          # τ ≈ 1024, 256, 128, 64, 32 ms
+HOLD_BASELINE = (8, 0)                   # (decay shift, hold ticks)
+HOLD_SELECTED = (7, 192)                 # selected on seed 100
 
 
 MODEL = "models/snn.npz"
@@ -79,11 +83,11 @@ if __name__ == "__main__":
     from dataclasses import replace
     from osc import DT
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", default="", choices=("", "arm", "val", "hold-val"))
+    parser.add_argument("mode", nargs="?", default="", choices=("", "arm", "val", "hold-val", "hold-test"))
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     mode = args.mode
-    arm = mode in ("arm", "val", "hold-val")
+    arm = mode in ("arm", "val", "hold-val", "hold-test")
     if mode in ("val", "hold-val"):                     # use only seed 100 for tuning
         from scripts.mlp import development_cases
         from disturbance import press_pushes
@@ -95,10 +99,14 @@ if __name__ == "__main__":
         cases = [(sd, k, replace(p, body=b)) for b in BODIES for sd, k, p in cases]
         SHIFTS = [None, 8] if mode == "arm" else [None, 10, 9, 8, 7, 6, 5]
     model = "models/snn_arm.npz" if arm else MODEL
-    if mode == "hold-val":
-        configs = ((8, 0), (7, 192), (7, 256))
-        path = Path("runs/acc_hold_arm_val.csv")
-        path.parent.mkdir(exist_ok=True)
+    if mode in ("hold-val", "hold-test"):
+        configs = (HOLD_BASELINE, HOLD_SELECTED)
+        if mode == "hold-val":
+            configs += ((7, 256),)
+            path = Path("runs/acc_hold_arm_val.csv")
+        else:
+            path = OUT / "acc_hold_arm_test.csv"
+        path.parent.mkdir(parents=True, exist_ok=True)
         rows = []
         for shift, hold_ticks in configs:
             print(f"{len(cases)} episodes: shift={shift}, hold={hold_ticks} ticks", flush=True)
