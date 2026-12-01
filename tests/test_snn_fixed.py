@@ -158,6 +158,35 @@ def test_model_rejects_non_shift_beta():
         F.SNNFixedModel(make_model(beta=0.9))
 
 
+def test_acc_hold_expires_despite_spikes_and_rearms_after_quiet(monkeypatch):
+    fm = F.SNNFixedModel(make_model(), acc_shift=2, acc_hold_ticks=2, acc_rearm_ticks=4)
+    fm.w_in_q.fill(0)
+    fm.w_in_q[0, 0] = 2**F.FMT["v"]["frac"]  # channel 0 fires neuron 0 once per event
+    fm.w_out_q[0, :] = 4000
+    reflex = F.SNNFixedReflex(fm)
+    obs = random_obs(10)
+
+    def replay():
+        events = iter((1, 1, 0, 0, 0, 0, 1, 0, 0, 0))
+
+        def encode(_):
+            on = np.zeros(28, dtype=int)
+            on[0] = next(events)
+            return on, np.zeros_like(on)
+
+        monkeypatch.setattr(reflex.enc, "step", encode)
+        values = []
+        for sample in obs:
+            reflex.compute(sample)
+            values.append(int(reflex.acc[0]))
+        return values
+
+    expected = [4000, 8000, 8000, 6000, 4500, 3375, 6532, 6532, 6532, 4899]
+    assert replay() == expected
+    reflex.reset()
+    assert replay() == expected
+
+
 def test_model_no_floor_is_plain_rounding():
     m = make_model()
     fm = F.SNNFixedModel(m)

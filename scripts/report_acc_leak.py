@@ -4,6 +4,8 @@
   python -m scripts.report_acc_leak arm    → acc_leak_arm.csv: arm-trained SNN, pushes on every body, τ ∈ {∞, 256 ms}
   python -m scripts.report_acc_leak val    → acc_leak_arm_val.csv: same, VALIDATION pushes (seed 100), full τ sweep.
                                              τ is chosen here, never on test (rule: weakest leak with mean final ≤ 1 mm).
+  python -m scripts.report_acc_leak hold-val --workers 8
+      → runs/acc_hold_arm_val.csv: constant leak vs spike-triggered output hold, same validation cases.
 
 Finding that motivates it (scripts.report_eval): after many pushes the arm ends up displaced (final error ≈ peak).
 The 7 accumulators never leak, and once the arm is still the send-on-delta encoder sends no events, so the held
@@ -27,18 +29,22 @@ SHIFTS = [None, 10, 8, 7, 6, 5]          # τ ≈ 1024, 256, 128, 64, 32 ms
 MODEL = "models/snn.npz"
 
 
-def make(s, model=None):
+def make(s, model=None, *, hold_ticks=0):
     from reflex_snn.snn import SNNModel
     from reflex_snn.snn_fixed import SNNFixedModel, SNNFixedReflex
 
     # The leak now lives in the golden model (snn_fixed.acc_leak_fixed, acc_shift): same op, same place (tick start).
-    return SNNFixedReflex(SNNFixedModel(SNNModel.load(model or MODEL), acc_shift=s or 0))
+    return SNNFixedReflex(SNNFixedModel(SNNModel.load(model or MODEL), acc_shift=s or 0,
+                                       acc_hold_ticks=hold_ticks))
 
 
 def run_one(job):
+    return evaluate_case(*job)
+
+
+def evaluate_case(seed, kind, p, s, model, hold_ticks=0):
     from osc import run_episode, DT
-    seed, kind, p, s, model = job
-    r = make(s, model)
+    r = make(s, model, hold_ticks=hold_ticks)
     log = run_episode(p, t_end=(p.end_tick + round(1.0 / DT)) * DT, reflex=r, reflex_delay=1)
     e = 1000 * np.linalg.norm(log["e_p"], axis=1)
     on = p.onset_tick
@@ -57,10 +63,11 @@ def run_one(job):
                auc_mm_s=float(e[on:].sum() * DT), final_mm=float(e[-1]),
                push_ops=float(np.mean(r.ops_lazy[on:p.end_tick])),
                total_ops=float(np.sum(r.ops_lazy)), ticks=len(r.ops_lazy))
-    from scripts.report_eval import rtl_cost
-    _, clocks, rops, _, _ = rtl_cost(r)
-    row.update(rtl_ops_mean=float(rops.mean()) + (7 if s is not None else 0),   # + the 7-joint acc leak every tick
-               rtl_clocks_mean=float(clocks.mean()))
+    if not hold_ticks:
+        from scripts.report_eval import rtl_cost
+        _, clocks, rops, _, _ = rtl_cost(r)
+        row.update(rtl_ops_mean=float(rops.mean()) + (7 if s is not None else 0),
+                   rtl_clocks_mean=float(clocks.mean()))
     if kind == "press":
         hold_end = p.end_tick - p.rise_ticks
         row["hold_mm"] = float(e[hold_end - (p.dur_ticks - 2 * p.rise_ticks) // 4:hold_end].mean())
@@ -68,24 +75,54 @@ def run_one(job):
 
 
 if __name__ == "__main__":
-    import sys
+    import argparse
     from dataclasses import replace
     from osc import DT
-    mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    arm = mode in ("arm", "val")
-    cases = [c for c in heldout_cases([200, 201], DT) if c[1] != "quiet"]
-    if mode == "val":                                   # validation pushes: same set the arm SNN was validated on
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", nargs="?", default="", choices=("", "arm", "val", "hold-val"))
+    parser.add_argument("--workers", type=int, default=8)
+    args = parser.parse_args()
+    mode = args.mode
+    arm = mode in ("arm", "val", "hold-val")
+    if mode in ("val", "hold-val"):                     # use only seed 100 for tuning
         from scripts.mlp import development_cases
         from disturbance import press_pushes
         cases = development_cases([100], DT) + [(100, "press", p) for p in press_pushes(100, DT)]
+    else:
+        cases = [c for c in heldout_cases([200, 201], DT) if c[1] != "quiet"]
     if arm:
         from scripts.report_eval import BODIES
         cases = [(sd, k, replace(p, body=b)) for b in BODIES for sd, k, p in cases]
         SHIFTS = [None, 8] if mode == "arm" else [None, 10, 9, 8, 7, 6, 5]
     model = "models/snn_arm.npz" if arm else MODEL
+    if mode == "hold-val":
+        configs = ((8, 0), (7, 192), (7, 256))
+        path = Path("runs/acc_hold_arm_val.csv")
+        path.parent.mkdir(exist_ok=True)
+        rows = []
+        for shift, hold_ticks in configs:
+            print(f"{len(cases)} episodes: shift={shift}, hold={hold_ticks} ticks", flush=True)
+            jobs = [(sd, k, p, shift, model, hold_ticks) for sd, k, p in cases]
+            current = parallel(run_one, jobs, args.workers)
+            for row in current:
+                row["hold_ticks"] = hold_ticks
+            rows.extend(current)
+            final = np.mean([r["contact_final_mm"] for r in current])
+            sustained = np.mean([r["contact_peak_mm"] for r in current if r["kind"] == "sustained"])
+            print(f"  sustained peak={sustained:.3f} mm, all final={final:.3f} mm", flush=True)
+        # The existing RTL models only constant leakage, so omit its estimates
+        # from this comparison.
+        keys = [k for k in dict.fromkeys(k for r in rows for k in r) if not k.startswith("rtl_")]
+        with path.open("w", newline="") as f:
+            writer = csv.DictWriter(f, keys, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(rows)
+        print(f"Wrote {path}")
+        raise SystemExit
+
     jobs = [(sd, k, p, s, model) for sd, k, p in cases for s in SHIFTS]
     print(f"{len(jobs)} episodes")
-    rows = parallel(run_one, jobs, 8)
+    rows = parallel(run_one, jobs, args.workers)
     keys = list(dict.fromkeys(k for r in rows for k in r))
     name = {"arm": "acc_leak_arm.csv", "val": "acc_leak_arm_val.csv"}.get(mode, "acc_leak.csv")
     with open(OUT / name, "w", newline="") as f:

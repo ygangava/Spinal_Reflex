@@ -159,8 +159,13 @@ def snn_step_fixed(v, acc, on, off, w_in_q, w_out_q, acc_limit_q, acc_shift=0):
 class SNNFixedModel:
     """Quantized copy of an SNNModel. Holds int weights, the formats, and the float scales needed at the edges."""
 
-    def __init__(self, model: SNNModel, floor=None, fmt=FMT, acc_shift=0):
+    def __init__(self, model: SNNModel, floor=None, fmt=FMT, acc_shift=0, *,
+                 acc_hold_ticks=0, acc_rearm_ticks=512):
         # Runs once, offline. Output = the integers that go in the FPGA's ROMs.
+        if acc_hold_ticks < 0:
+            raise ValueError("Output hold duration cannot be negative")
+        if acc_hold_ticks and (acc_shift <= 0 or acc_rearm_ticks < acc_hold_ticks):
+            raise ValueError("Output hold needs a positive leak shift and a rearm interval at least as long as the hold")
 
         # The shift leak only equals the trained neuron if beta is exactly 1 - 2**-4
         if model.beta != 1 - 2**-LEAK_SHIFT:
@@ -194,10 +199,16 @@ class SNNFixedModel:
         # Kept for the reflex (encoder + final torque) and for export
         self.model, self.theta, self.fmt = model, theta, fmt
         self.acc_shift = acc_shift                                      # output leak, 0 = off (see acc_leak_fixed)
+        self.acc_hold_ticks = acc_hold_ticks
+        self.acc_rearm_ticks = acc_rearm_ticks
 
 
 class SNNFixedReflex(Reflex):
-    """Integer SNN in the sim. Same slot as SNNReflex: features + encoder in float (host), network in ints (FPGA)."""
+    """Fixed-point SNN in the simulator, with a float feature encoder on the host.
+
+    Constant output leakage matches the RTL. The optional spike-triggered
+    output hold is a closed-loop simulation experiment.
+    """
     name = "snn_fixed"
 
     def __init__(self, fixed_model: SNNFixedModel):
@@ -216,14 +227,29 @@ class SNNFixedReflex(Reflex):
         self.acc = np.zeros(7, dtype=np.int64)      # torque registers, Q7.16
         self.torque = np.zeros(7)
         self.ops_lazy = []                          # adds per tick (input + output); eager = + 64
+        self._hold_remaining = 0
+        self._quiet_ticks = self.fm.acc_rearm_ticks   # the first spike can start a hold immediately
         # Golden-vector trace, one entry per tick: what goes into the FPGA and what must come out
         self.trace = {"on": [], "off": [], "spike": [], "acc": [], "v": []}
 
     def compute(self, obs, priv=None):
         on, off = self.enc.step(self.features.step(obs))          # host: float features → int counts
         fm = self.fm
+        acc_shift = 0 if self._hold_remaining else fm.acc_shift
         self.v, self.acc, spike, ops = snn_step_fixed(              # FPGA: one tick, integers only
-            self.v, self.acc, on, off, fm.w_in_q, fm.w_out_q, fm.acc_limit_q, fm.acc_shift)
+            self.v, self.acc, on, off, fm.w_in_q, fm.w_out_q, fm.acc_limit_q, acc_shift)
+        if fm.acc_hold_ticks:
+            # A spike after a quiet gap starts a single hold from the next tick.
+            # Later spikes cannot extend it, so output decay resumes even if the
+            # arm or the reflex's own torque changes keep generating activity.
+            if self._hold_remaining:
+                self._hold_remaining -= 1
+            if spike.any():
+                if self._quiet_ticks >= fm.acc_rearm_ticks:
+                    self._hold_remaining = fm.acc_hold_ticks
+                self._quiet_ticks = 0
+            elif self._quiet_ticks < fm.acc_rearm_ticks:
+                self._quiet_ticks += 1
         self.ops_lazy.append(ops)
 
         for k, x in (("on", on), ("off", off), ("spike", spike), ("acc", self.acc), ("v", self.v)):
@@ -247,6 +273,8 @@ def to_hex(q, total_bits):
 
 def export_golden(reflex: SNNFixedReflex, out_dir):
     """Write weight ROMs (w_in, w_out) and per-tick vectors (events in, spikes, acc out) as .hex/.mem files."""
+    if reflex.fm.acc_hold_ticks:
+        raise ValueError("RTL export supports constant accumulator leakage only")
     # Layout: one value per line, flattened row-major, so the TB reads each file into a 1-D array with $readmemh
     # and indexes it as [row * n_cols + col].
     #
