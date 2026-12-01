@@ -8,6 +8,7 @@ tests/__pycache__/
 
 mujoco_menagerie/
 
+.claude/
 CLAUDE.md
 yash_notes.md
 yash_notes/

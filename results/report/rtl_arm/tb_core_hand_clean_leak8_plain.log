@@ -1,0 +1,27 @@
+tb_core: runs/golden_arm/hand_clean_leak8/, 2037 ticks
+---- coverage ----
+  state IDLE      2038 clocks
+  state LEAK     42380 clocks
+  state WAIT      2188 clocks
+  state ADD       9815 clocks
+  state FIRE     42575 clocks
+  state OUT      42575 clocks
+  state DONE      2037 clocks
+  events/tick  0:1963  1:43  2-3:21  4-7:8  8+:2  (max 11)
+  spikes/tick  0:2002  1:14  2-3:11  4+:10
+  neurons that ever fired   28 / 64 (neuron 63: 1)
+  ticks with repeated ch    5
+  back-to-back events       150
+  v saturation + / -        0   <-- HOLE / 0   <-- HOLE
+  acc clamp + / -           0   <-- HOLE / 0   <-- HOLE
+  v exactly at threshold    0   <-- HOLE
+  ev_valid && eot together  0   <-- HOLE
+  calm skip: LEAK skipped   1385
+  calm skip: whole tick     1382
+  acc leak (>>> 8): moved 4462, negative 1181, floor stall 390, on skipped tick 43
+  calm skip after spikes    0   <-- HOLE
+---- perf (100 MHz) ----
+  clocks/tick: calm 3, mean 70.5, max 924 (= 9.24 us of a 1000 us tick)
+---- result ----
+PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures
+rtl/tb/tb_core.sv:376: $finish called at 1436115 (1s)

@@ -41,11 +41,13 @@ Press hold = mean error while a slow press is held (low = resists, high = yields
 
 | Quantity | Value |
 |---|---|
-| Clocks per tick | exactly 198 + 66 × events (validated every tick, 3 episodes) |
-| Fmax (ECP5-25F, nextpnr) | 70.9 MHz |
-| Latency, calm tick | 2.79 µs |
-| Latency, worst tick over all test episodes | 195.5 µs (13860 clocks) of 1000 µs |
-| Mean busy fraction of the 1 ms tick | 0.32 % |
+| Clocks per tick | exactly: 3 if v settled and no events; 133 + 66·events if settled; else 198 + 66·events (validated every tick) |
+| Fmax (ECP5-25F, nextpnr) | 62.5 MHz |
+| Latency, skipped calm tick / unsettled tick | 48 ns / 3.17 µs |
+| Mean clocks per tick, test episodes (before → with calm skip) | 225 → 128 |
+| Ticks fully skipped (test episodes) | 50 % |
+| Latency, worst tick over all test episodes | 221.8 µs (13860 clocks) of 1000 µs |
+| Mean busy fraction of the 1 ms tick | 0.20 % |
 | Ticks with ≥ 1 event (test) | 9.7 % |
 | Mean events / spikes per test episode | 1010 / 150 |
 
@@ -54,8 +56,11 @@ Press hold = mean error while a slow press is held (low = resists, high = yields
 | Variant | LUT | FF | BRAM | DSP | LUTRAM | Fmax (MHz) |
 |---|---|---|---|---|---|---|
 | first version (W_out 7 reads/clk) | 8185 | 1913 | 4 | 1 | 0 | 55.6 |
-| current (W_out row ROM) | 3161 | 1906 | 4 | 0 | 0 | 70.9 |
-| + no v reset (estimate) | 2056 | 370 | 4 | 0 | 24 | 70.8 |
+| W_out row ROM | 3161 | 1906 | 4 | 0 | 0 | 70.9 |
+| current (+ calm-tick skip) | 3174 | 1909 | 4 | 0 | 0 | 62.5 |
+| row ROM, no v reset (estimate) | 2056 | 370 | 4 | 0 | 24 | 70.8 |
+| current, arm ROMs | 3191 | 1900 | 4 | 0 | 0 | 60.9 |
+| current + acc leak (arm ROMs) | 3590 | 1900 | 4 | 0 | 0 | 60.0 |
 
 Other targets (synthesis only, current core): see `synth/ice40/stat.txt`, `synth/xc7/stat.txt` and RESULTS.md.
 
@@ -69,6 +74,22 @@ Other targets (synthesis only, current core): see `synth/ice40/stat.txt`, `synth
 | dq0.001 +eot_with_last | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
 | directed | | PASS  148 ticks bit-exact (spike, acc, v), 0 assertion failures |
 | directed +eot_with_last | | PASS  148 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| directed_skip | | PASS  89 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| directed_skip +eot_with_last | | PASS  89 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| directed_leak8 | | PASS  148 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| directed_leak8 +eot_with_last | | PASS  148 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_clean | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_clean +eot_with_last | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm hand_clean | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm hand_clean +eot_with_last | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_dq0.001 | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_dq0.001 +eot_with_last | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_clean_leak8 | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_clean_leak8 +eot_with_last | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm hand_clean_leak8 | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm hand_clean_leak8 +eot_with_last | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_dq0.001_leak8 | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
+| arm link5_dq0.001_leak8 +eot_with_last | | PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures |
 | tb_pkg | | PASS  tb_pkg: 40 checks |
 
 ## T7. Whole arm (test pushes on link3–link7 + hand), mean over all bodies
@@ -127,33 +148,27 @@ Other targets (synthesis only, current core): see `synth/ice40/stat.txt`, `synth
 | Periodic MLP (hidden 1–64) h=16 | 0.0 | 560.0 | 5600 | 0.51 | 11.13 | 1.82 |
 | Periodic MLP (hidden 1–64) h=64 | 0.0 | 2240.0 | 22400 | 0.48 | 11.07 | 0.01 |
 | Delta MLP (threshold k) k=3 | 0.0 | 3.8 | 38 | 16.51 | 18.30 | 3.88 |
+| Delta MLP (threshold k) k=2 | 0.0 | 7.6 | 76 | 13.00 | 15.85 | 3.32 |
+| Delta MLP (threshold k) k=1.5 | 0.0 | 13.6 | 136 | 10.34 | 14.04 | 2.18 |
 | Delta MLP (threshold k) k=1 | 0.0 | 18.0 | 180 | 6.44 | 12.59 | 1.89 |
 | Delta MLP (threshold k) k=0.3 | 0.0 | 45.0 | 450 | 1.55 | 11.43 | 1.09 |
 | Delta MLP (threshold k) k=0.1 | 0.0 | 68.8 | 688 | 0.73 | 11.19 | 0.17 |
-| SNN (LIF), as built  | 141.2 | 0.0 | 141 | 7.25 | 17.19 | 5.35 |
-| SNN (LIF), calm ticks skipped  | 13.2 | 0.0 | 13 | 7.25 | 17.19 | 5.35 |
-| SNN + output leak, as built  | 148.7 | 0.0 | 149 | 10.42 | 14.17 | 0.44 |
-| SNN + output leak, calm ticks skipped  | 20.7 | 0.0 | 21 | 10.42 | 14.17 | 0.44 |
-| Momentum observer + M(q), b (shared with OSC) | 0.0 | 112.0 | 1120 | 0.40 | 11.03 | 0.00 |
-| OSC alone | 0 | 0 | 0 | 17.18 | 18.52 | 0.01 |
-
-## T10. Accuracy vs arithmetic energy (whole arm; energy in add-equivalents per tick, MAC = 10 adds)
-
-| Model | adds/tick | MACs/tick | energy (add-eq.) | sust. peak (mm) | impact peak (mm) | final offset (mm) |
-|---|---|---|---|---|---|---|
-| Periodic MLP (hidden 1–64) h=1 | 0.0 | 35.0 | 350 | 9.21 | 15.00 | 0.92 |
-| Periodic MLP (hidden 1–64) h=2 | 0.0 | 70.0 | 700 | 4.72 | 12.96 | 0.43 |
-| Periodic MLP (hidden 1–64) h=4 | 0.0 | 140.0 | 1400 | 1.27 | 11.67 | 0.27 |
-| Periodic MLP (hidden 1–64) h=8 | 0.0 | 280.0 | 2800 | 0.76 | 11.29 | 0.10 |
-| Periodic MLP (hidden 1–64) h=16 | 0.0 | 560.0 | 5600 | 0.51 | 11.13 | 1.82 |
-| Periodic MLP (hidden 1–64) h=64 | 0.0 | 2240.0 | 22400 | 0.48 | 11.07 | 0.01 |
-| Delta MLP (threshold k) k=3 | 0.0 | 3.8 | 38 | 16.51 | 18.30 | 3.88 |
-| Delta MLP (threshold k) k=1 | 0.0 | 18.0 | 180 | 6.44 | 12.59 | 1.89 |
-| Delta MLP (threshold k) k=0.3 | 0.0 | 45.0 | 450 | 1.55 | 11.43 | 1.09 |
-| Delta MLP (threshold k) k=0.1 | 0.0 | 68.8 | 688 | 0.73 | 11.19 | 0.17 |
-| SNN (LIF), as built  | 141.2 | 0.0 | 141 | 7.25 | 17.19 | 5.35 |
-| SNN (LIF), calm ticks skipped  | 13.2 | 0.0 | 13 | 7.25 | 17.19 | 5.35 |
-| SNN + output leak, as built  | 148.7 | 0.0 | 149 | 10.42 | 14.17 | 0.44 |
-| SNN + output leak, calm ticks skipped  | 20.7 | 0.0 | 21 | 10.42 | 14.17 | 0.44 |
+| SNN (LIF), core before calm skip  | 141.2 | 0.0 | 141 | 7.25 | 17.19 | 5.35 |
+| SNN (LIF), current core (calm skip)  | 79.9 | 0.0 | 80 | 7.25 | 17.19 | 5.35 |
+| SNN (LIF), events + spikes only (ideal)  | 13.2 | 0.0 | 13 | 7.25 | 17.19 | 5.35 |
+| SNN + output leak, current core  | 92.6 | 0.0 | 93 | 10.42 | 14.17 | 0.44 |
+| SNN + output leak, ideal  | 20.7 | 0.0 | 21 | 10.42 | 14.17 | 0.44 |
 | Momentum observer (+ M(q), b from OSC)  | 0.0 | 112.0 | 1120 | 0.40 | 11.03 | 0.00 |
 | OSC alone | 0 | 0 | 0 | 17.18 | 18.52 | 0.01 |
+
+## T11. Acc leak τ chosen on validation (seed 100, arm SNN, all bodies); rule: weakest leak with final ≤ 1 mm
+
+| τ (ms) | shift | final offset, all (mm) | sustained peak / final | impact peak / final | press hold (mm) |
+|---|---|---|---|---|---|
+| ∞ | none | 3.78 | 3.75 / 2.62 | 15.17 / 7.19 | 16.87 |
+| 1024 | 10 | 2.55 | 4.43 / 1.70 | 14.61 / 3.38 | 23.10 |
+| 512 | 9 | 1.41 | 5.70 / 1.23 | 14.59 / 1.60 | 24.44 |
+| **256** | 8 | **0.46** | 7.91 / 0.47 | 14.91 / 0.52 | 24.80 |
+| 128 | 7 | 0.09 | 10.69 / 0.09 | 15.83 / 0.11 | 24.83 |
+| 64 | 6 | 0.03 | 13.04 / 0.03 | 17.14 / 0.04 | 24.85 |
+| 32 | 5 | 0.02 | 14.44 / 0.02 | 18.29 / 0.02 | 24.85 |

@@ -1,0 +1,9 @@
+# Bug injection: accumulator leak (ACC_SHIFT 8). One mutant at a time; tb_core on 3 leak episodes + clean (leak off).
+# 'leak after OUT (in DONE)' was MISSED before assertion A7 (outputs hold between ticks) was added; caught after.
+no acc leak                          CAUGHT  link5_clean_leak8: FAIL | hand_clean_leak8: FAIL | directed_leak8: FAIL | clean: pass
+leak skipped on calm/skipped ticks   CAUGHT  link5_clean_leak8: FAIL | hand_clean_leak8: FAIL | directed_leak8: pass | clean: pass
+leak after OUT (in DONE)             CAUGHT  link5_clean_leak8: FAIL | hand_clean_leak8: FAIL | directed_leak8: FAIL | clean: pass
+leak misses joint 6                  CAUGHT  link5_clean_leak8: FAIL | hand_clean_leak8: FAIL | directed_leak8: FAIL | clean: pass
+logical shift (>> unsigned)          CAUGHT  link5_clean_leak8: FAIL | hand_clean_leak8: FAIL | directed_leak8: FAIL | clean: pass
+round instead of floor               CAUGHT  link5_clean_leak8: FAIL | hand_clean_leak8: FAIL | directed_leak8: FAIL | clean: pass
+shift off by one                     CAUGHT  link5_clean_leak8: FAIL | hand_clean_leak8: FAIL | directed_leak8: FAIL | clean: pass

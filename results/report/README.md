@@ -1,6 +1,6 @@
 # results/report: report and poster results
 
-Written up in `yash_notes/RESULTS.md`. Tables: `tables.md`. Figures: `figures/` (PNG 200 dpi + PDF).
+Tables: `tables.md`. Figures: `figures/` (PNG 200 dpi + PDF).
 
 Regenerate (from the repo root):
 ```
@@ -26,4 +26,11 @@ Whole arm (pushes on link3–link7 + hand), added later:
 | `data/acc_leak_arm.csv` | arm SNN with/without the accumulator leak, every body |
 | `figures/12_bodies`, `13_arm_overall` | per-link and whole-arm figures; tables T7–T9 in `tables.md` |
 | `rtl_arm/` | tb_core logs + per-tick CSVs on the arm SNN's golden vectors (`runs/golden_arm/`) |
-| `synth/ecp5_arm/` | synthesis with the arm SNN's ROMs |
+| `synth/ecp5_arm/` | synthesis with the arm SNN's ROMs, current core (old core: `synth/ecp5_arm_pre_skip/`) |
+| `synth/ecp5_arm_leak8/` | same, with the accumulator leak (ACC_SHIFT 8) |
+| `rtl_arm/*_leak8*`, `rtl/*directed_leak8*`, `rtl/mutation_acc_leak.txt` | acc leak: bit-exact regression, directed clamp test, leak bug injection |
+| `data/acc_leak_arm_val.csv`, `figures/10b_acc_leak_val.*` | τ chosen on validation pushes (table T11) |
+
+| `rtl/tb_core_directed_skip*.log`, `rtl/mutation_calm_skip.txt`, `rtl/pre_skip/` | calm-tick skip: new directed test, skip-logic bug injection, logs of the core before the skip |
+| `synth/ecp5_pre_skip/` | synthesis before the calm-tick skip (`synth/ecp5/` = current core) |
+| `data/episodes_energy.csv` | small periodic MLPs + delta MLP k sweep for figure 14 |

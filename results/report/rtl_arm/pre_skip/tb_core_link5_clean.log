@@ -1,0 +1,23 @@
+tb_core: runs/golden_arm/link5_clean/, 2037 ticks
+---- coverage ----
+  state IDLE      2038 clocks
+  state LEAK    132405 clocks
+  state WAIT      2154 clocks
+  state ADD       7605 clocks
+  state FIRE    132405 clocks
+  state OUT     132405 clocks
+  state DONE      2037 clocks
+  events/tick  0:1971  1:40  2-3:21  4-7:5  8+:0   <-- HOLE  (max 7)
+  spikes/tick  0:2003  1:6  2-3:17  4+:11
+  neurons that ever fired   31 / 64 (neuron 63: 1)
+  ticks with repeated ch    6
+  back-to-back events       116
+  v saturation + / -        0   <-- HOLE / 0   <-- HOLE
+  acc clamp + / -           0   <-- HOLE / 0   <-- HOLE
+  v exactly at threshold    0   <-- HOLE
+  ev_valid && eot together  0   <-- HOLE
+---- perf (100 MHz) ----
+  clocks/tick: calm 198, mean 201.8, max 660 (= 6.60 us of a 1000 us tick)
+---- result ----
+PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures
+rtl/tb/tb_core.sv:344: $finish called at 4110525 (1s)

@@ -41,7 +41,7 @@ tests/                   pytest suite (fast, no long sims)
 models/                  trained weights (.npz + JSON metadata, no pickle)
 results/                 sweep CSVs per experiment; plots in results/renders/
 runs/                    generated data, old model copies, golden vectors (gitignored: regenerate with scripts)
-docs/                    design notes and results write-ups (IDEA.md = framing and main numbers)
+docs/                    design notes and results write-ups 
 mujoco_menagerie/        Franka Panda model (cloned separately, gitignored)
 ```
 

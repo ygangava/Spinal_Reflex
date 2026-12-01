@@ -1,11 +1,11 @@
 tb_core: runs/golden/dq0.001/, 2037 ticks
 ---- coverage ----
   state IDLE      2038 clocks
-  state LEAK    132405 clocks
+  state LEAK     44525 clocks
   state WAIT      2209 clocks
   state ADD      11180 clocks
-  state FIRE    132405 clocks
-  state OUT     132405 clocks
+  state FIRE     44720 clocks
+  state OUT      44720 clocks
   state DONE      2037 clocks
   events/tick  0:1955  1:54  2-3:10  4-7:16  8+:2  (max 9)
   spikes/tick  0:1987  1:12  2-3:14  4+:24
@@ -16,8 +16,11 @@ tb_core: runs/golden/dq0.001/, 2037 ticks
   acc clamp + / -           0   <-- HOLE / 0   <-- HOLE
   v exactly at threshold    0   <-- HOLE
   ev_valid && eot together  0   <-- HOLE
+  calm skip: LEAK skipped   1352
+  calm skip: whole tick     1349
+  calm skip after spikes    0   <-- HOLE
 ---- perf (100 MHz) ----
-  clocks/tick: calm 198, mean 203.6, max 792 (= 7.92 us of a 1000 us tick)
+  clocks/tick: calm 3, mean 74.3, max 792 (= 7.92 us of a 1000 us tick)
 ---- result ----
 PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures
-rtl/tb/tb_core.sv:344: $finish called at 4146825 (1s)
+rtl/tb/tb_core.sv:376: $finish called at 1514325 (1s)

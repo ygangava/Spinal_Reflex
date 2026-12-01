@@ -1,13 +1,11 @@
-Warning: Max frequency for clock 'clk': 70.88 MHz (FAIL at 100.00 MHz)
-1 warning, 0 errors
-snn_core on LFE5U-25F (out of context), ROMs from runs/golden/clean
 	              DP16KD:       4/     56     7%
 	          MULT18X18D:       0/     28     0%
-	          TRELLIS_FF:    1906/  24288     7%
-	        TRELLIS_COMB:    3161/  24288    13%
+	          TRELLIS_FF:    1909/  24288     7%
+	        TRELLIS_COMB:    3174/  24288    13%
 	        TRELLIS_RAMW:       0/   3036     0%
-Fmax: 70.88 MHz
-Latency: calm tick (198 clk) 2.79 us, worst real tick (792 clk) 11.17 us, of a 1000 us tick
+Fmax: 62.48 MHz
+Latency: calm tick (198 clk) 3.17 us, worst real tick (792 clk) 12.68 us, of a 1000 us tick
 Critical path (source lines):
-  snn_core.sv:41
+  snn_core.sv:47
   snn_pkg.sv:63
+  snn_pkg.sv:66

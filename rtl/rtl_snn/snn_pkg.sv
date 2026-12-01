@@ -84,4 +84,11 @@ package snn_pkg;
 
 
 
+    // NY: output leak, once per tick at start: acc - (acc >>> ACC_SHIFT). ACC_SHIFT 0 = off (non-leaky).
+    // Arithmetic shift = floor. |result| <= |acc| so it can't overflow or pass the clamp → no saturation needed.
+    function automatic acc_t acc_leak(acc_t a);
+        if (ACC_SHIFT == 0) return a;
+        return a - (a >>> ACC_SHIFT);
+    endfunction
+
 endpackage

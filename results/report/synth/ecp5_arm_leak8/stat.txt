@@ -1,0 +1,21 @@
+
+3. Printing statistics.
+
+=== snn_core ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     3267 wires
+     8620 wire bits
+     3267 public wires
+     8620 public wire bits
+       10 ports
+      245 port bits
+     5212 cells
+      418   CCU2C
+        4   DP16KD
+        6   L6MUX21
+     2608   LUT4
+      276   PFUMX
+     1900   TRELLIS_FF
+

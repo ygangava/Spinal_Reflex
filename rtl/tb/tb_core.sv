@@ -169,6 +169,7 @@ module tb_core;
     // ================= CHECKERS (assertions, every clock) =================
     logic done_q = 0, ev_valid_q = 0, ev_ready_q = 0;
     logic [5:0] ev_ch_q;
+    acc_t [N_OUT-1:0] acc_q; logic [N_HID-1:0] spike_q; logic q_ok = 0;   // last clock's outputs (for A7)
 
     always @(posedge clk) begin
         if (rst_n) begin
@@ -202,6 +203,13 @@ module tb_core;
             //    SVA: assert property (@(posedge clk) ev_ready |-> dut.state == WAIT_S);
             assert (!ev_ready || dut.state == WAIT_S) else begin err_assert++; $error("A6 ready outside WAIT"); end
 
+            // A7 outputs hold between ticks: while IDLE, spike and acc must not change (the consumer may read them
+            //    any time after done). Added after bug injection: "acc leak in DONE" gave identical values AT done
+            //    but changed acc between ticks, which the done-sampled scoreboard can't see.
+            //    SVA: assert property (@(posedge clk) disable iff (!rst_n) dut.state == IDLE |-> $stable({spike, acc}));
+            if (q_ok && dut.state == IDLE)
+                assert (acc === acc_q && spike === spike_q) else begin err_assert++; $error("A7 outputs changed between ticks"); end
+
             // count accepted events (DUT side of the transaction check in compare)
             if (ev_valid && ev_ready) accepted_this_tick++;
         end
@@ -209,6 +217,7 @@ module tb_core;
         ev_valid_q <= ev_valid;
         ev_ready_q <= ev_ready;
         ev_ch_q    <= ev_ch;
+        acc_q <= acc; spike_q <= spike; q_ok <= rst_n;
     end
 
     // ================= COVERAGE (hand-written covergroup) =================
@@ -220,7 +229,12 @@ module tb_core;
     int cov_back2back = 0;              // ADD → WAIT → ADD (consecutive events)
     int cov_v_sat_pos = 0, cov_v_sat_neg = 0;      // ADD writes that saturated at +2^23-1 / -2^23
     int cov_acc_clamp_pos = 0, cov_acc_clamp_neg = 0;  // OUT adds that hit +lim / -lim
-    int cov_v_at_one = 0;               // FIRE saw v exactly == 4096 (the >= vs > boundary)
+    int cov_v_at_one = 0;
+    int cov_skip_leak = 0, cov_skip_tick = 0;   // calm-tick skip: LEAK skipped / whole tick skipped
+    int cov_skip_after_spike = 0;               // a skipped tick right after a tick that spiked (spike must clear)
+    int cov_aleak_dec = 0, cov_aleak_stall = 0;  // acc leak (ACC_SHIFT != 0): joint values it moved / nonzero it can't move
+    int cov_aleak_neg = 0, cov_aleak_skip = 0;   // ... moved a negative acc / moved acc on a fully skipped tick
+    logic aleak_moved = 0;                       // the leak changed acc at this tick's start
     int cov_eot_with_valid = 0;         // ev_valid and eot together (priority rule)
     logic [N_HID-1:0] cov_neurons_fired = '0;
     int max_events = 0;
@@ -231,6 +245,16 @@ module tb_core;
         cov_state[dut.state]++;
         if (dut.state == ADD && prev_state == WAIT_S && cov_state[ADD] > 1) cov_back2back++;
         if (ev_valid && eot && ev_ready) cov_eot_with_valid++;
+        if (prev_state == IDLE && dut.state == WAIT_S) cov_skip_leak++;
+        if (prev_state == WAIT_S && dut.state == DONE) begin cov_skip_tick++; if (aleak_moved) cov_aleak_skip++; end
+        if (ACC_SHIFT != 0 && dut.state == IDLE && start) begin           // acc leak happens this clock
+            aleak_moved <= 0;
+            for (int j = 0; j < N_OUT; j++)
+                if (acc_leak(acc[j]) != acc[j]) begin
+                    cov_aleak_dec++; aleak_moved <= 1; if (acc[j] < 0) cov_aleak_neg++;
+                end else if (acc[j] != 0) cov_aleak_stall++;
+        end
+        if (dut.state == WAIT_S && eot && !ev_valid && dut.skip_rest && |spike) cov_skip_after_spike++;
         // white-box: peek the pipeline to see corner cases happen inside the core
         if (dut.p_valid && dut.state == ADD) begin
             cov_tmp = longint'(dut.v_rd) + (longint'(dut.w_rd) <<< IN_SHIFT);
@@ -277,6 +301,14 @@ module tb_core;
                  cov_acc_clamp_neg, hole(cov_acc_clamp_neg));
         $display("  v exactly at threshold    %0d%s", cov_v_at_one, hole(cov_v_at_one));
         $display("  ev_valid && eot together  %0d%s", cov_eot_with_valid, hole(cov_eot_with_valid));
+        $display("  calm skip: LEAK skipped   %0d%s", cov_skip_leak, hole(cov_skip_leak));
+        $display("  calm skip: whole tick     %0d%s", cov_skip_tick, hole(cov_skip_tick));
+        if (ACC_SHIFT != 0) begin
+            $display("  acc leak (>>> %0d): moved %0d%s, negative %0d%s, floor stall %0d%s, on skipped tick %0d%s",
+                     ACC_SHIFT, cov_aleak_dec, hole(cov_aleak_dec), cov_aleak_neg, hole(cov_aleak_neg),
+                     cov_aleak_stall, hole(cov_aleak_stall), cov_aleak_skip, hole(cov_aleak_skip));
+        end
+        $display("  calm skip after spikes    %0d%s", cov_skip_after_spike, hole(cov_skip_after_spike));
     endtask
 
     // ================= TEST =================

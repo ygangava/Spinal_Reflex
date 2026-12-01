@@ -5,17 +5,17 @@
 
         +----------Local Count, excluding submodules.
         | 
-     2744 wires
-     6960 wire bits
-     2744 public wires
-     6960 public wire bits
+     2756 wires
+     7243 wire bits
+     2756 public wires
+     7243 public wire bits
        10 ports
       245 port bits
-     4877 cells
-      302   CCU2C
+     4831 cells
+      334   CCU2C
         4   DP16KD
-       25   L6MUX21
-     2451   LUT4
+        7   L6MUX21
+     2388   LUT4
       189   PFUMX
-     1906   TRELLIS_FF
+     1909   TRELLIS_FF
 

@@ -1,0 +1,27 @@
+tb_core: runs/golden_arm/link5_dq0.001_leak8/, 2037 ticks
+---- coverage ----
+  state IDLE      2038 clocks
+  state LEAK     44330 clocks
+  state WAIT      2201 clocks
+  state ADD      10660 clocks
+  state FIRE     44460 clocks
+  state OUT      44460 clocks
+  state DONE      2037 clocks
+  events/tick  0:1939  1:51  2-3:43  4-7:4  8+:0   <-- HOLE  (max 4)
+  spikes/tick  0:1975  1:17  2-3:22  4+:23
+  neurons that ever fired   32 / 64 (neuron 63: 1)
+  ticks with repeated ch    7
+  back-to-back events       163
+  v saturation + / -        0   <-- HOLE / 0   <-- HOLE
+  acc clamp + / -           0   <-- HOLE / 0   <-- HOLE
+  v exactly at threshold    0   <-- HOLE
+  ev_valid && eot together  98
+  calm skip: LEAK skipped   1355
+  calm skip: whole tick     1353
+  acc leak (>>> 8): moved 4143, negative 1625, floor stall 96, on skipped tick 8
+  calm skip after spikes    0   <-- HOLE
+---- perf (100 MHz) ----
+  clocks/tick: calm 3, mean 73.7, max 462 (= 4.62 us of a 1000 us tick)
+---- result ----
+PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures
+rtl/tb/tb_core.sv:376: $finish called at 1501895 (1s)

@@ -32,10 +32,26 @@ SEEDS = [200, 201]
 CONTROLLERS = ["OSC", "High-KP OSC", "Oracle", "Observer", "MLP", "Delta MLP", "SNN", "SNN fixed"]
 OBSERVER_MACS = 112            # 2 matrix-vector products (docs/OBSERVER.md); M(q), b come from the OSC
 RTL_CALM_CLOCKS, RTL_CLOCKS_PER_EVENT = 198, 66   # measured in tb_core (3 × 65 passes + 3, and 65 ADD + 1 WAIT)
+
+
+def rtl_cost(r):
+    """Per-tick RTL clocks and arithmetic of the core WITH the calm-tick skip, from the golden model's v trace.
+    Exact model (validated against tb_core on every tick): with s = all v settled (leak(v) == v, v < 4096) at the
+    start of the tick and n events: 3 clocks if s and n == 0; 133 + 66n if s (LEAK skipped); else 198 + 66n.
+    Arithmetic: event adds + spike adds (ops_lazy) + 64 leak ops if LEAK runs + 64 compares if FIRE runs."""
+    from reflex_snn.snn_fixed import leak_fixed
+    ev = np.array([a.sum() + b.sum() for a, b in zip(r.trace["on"], r.trace["off"])])
+    V = np.array(r.trace["v"], np.int64)
+    prev = np.vstack([np.zeros((1, V.shape[1]), np.int64), V[:-1]])
+    settled = np.all(leak_fixed(prev) == prev, axis=1) & np.all(prev < 4096, axis=1)
+    clocks = np.where(settled & (ev == 0), 3, np.where(settled, 133, 198) + 66 * ev)
+    lazy = np.asarray(r.ops_lazy, float)
+    ops = lazy + 64 * (~settled) + 64 * ~(settled & (ev == 0))
+    return ev, clocks, ops, lazy, settled
 BODIES = ["link3", "link4", "link5", "link6", "link7", "hand"]
 BODY_CONTROLLERS = ["OSC", "Oracle", "Observer", "MLP", "Delta MLP", "SNN fixed"]
 MLP_SIZES = [1, 2, 4, 8, 16]
-DELTA_KS = [0.3, 1.0, 3.0]
+DELTA_KS = [0.3, 1.0, 1.5, 2.0, 3.0]
 ENERGY_CONTROLLERS = [f"MLP arm h{h}" for h in MLP_SIZES] + [f"Delta MLP arm k{k:g}" for k in DELTA_KS]
 ARM_CONTROLLERS = ["MLP arm", "Delta MLP arm", "SNN arm", "SNN fixed arm"]
 MODEL_PATHS = {"hand": ("models/mlp_history.npz", "models/snn.npz"), "arm": ("models/mlp_arm.npz", "models/snn_arm.npz")}
@@ -131,12 +147,15 @@ def run_one(job):
         row["hold_mm"] = float(e[hold_start:hold_end].mean())
     trace, ev_counts = None, None
     if name.removesuffix(" arm") == "SNN fixed":
-        ev = np.array([a.sum() + b.sum() for a, b in zip(r.trace["on"], r.trace["off"])])
-        clocks = RTL_CALM_CLOCKS + RTL_CLOCKS_PER_EVENT * ev
+        ev, clocks, rops, lazy, settled = rtl_cost(r)
+        old = RTL_CALM_CLOCKS + RTL_CLOCKS_PER_EVENT * ev           # core before the calm-tick skip
         sp = np.array([s.sum() for s in r.trace["spike"]])
         row.update(events=int(ev.sum()), spikes=int(sp.sum()), max_events_tick=int(ev.max()),
                    rtl_clocks_mean=float(clocks.mean()), rtl_clocks_max=int(clocks.max()),
+                   rtl_clocks_mean_noskip=float(old.mean()), rtl_ops_mean=float(rops.mean()),
+                   rtl_ops_noskip_mean=float(lazy.mean() + 128), skip_frac=float((settled & (ev == 0)).mean()),
                    event_ticks_frac=float((ev > 0).mean()))
+        row["clock_hist"] = ";".join(f"{c}:{k}" for c, k in zip(*np.unique(clocks, return_counts=True)))
         ev_counts = np.bincount(ev, minlength=1)
     if seed == SEEDS[0] and (kind, p.push_id) in TRACE_PICKS:
         trace = {"error_mm": e.astype(np.float32), "force_n": np.linalg.norm(log["f_push"], axis=1).astype(np.float32),

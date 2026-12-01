@@ -5,6 +5,7 @@
 # Run from the repo root:
 #   bash rtl/synth/synth.sh                       # ROMs + params.svh from runs/golden/clean
 #   bash rtl/synth/synth.sh runs/golden/dq0.001   # another episode's ROMs (weights change the ROM contents, not the size)
+#   bash rtl/synth/synth.sh runs/golden_arm/link5_clean_leak8   # arm ROMs + acc leak (params.svh ACC_SHIFT = 8)
 #
 # Outputs (rtl/synth/out/, gitignored):
 #   yosys.log        full synthesis log
@@ -35,8 +36,8 @@ fmax=$(grep -oE "Max frequency for clock 'clk': [0-9.]+" "$OUT/pnr.log" | tail -
 echo "snn_core on LFE5U-25F (out of context), ROMs from $G"
 grep -E "DP16KD:|MULT18X18D:|TRELLIS_FF:|TRELLIS_COMB:|TRELLIS_RAMW:" "$OUT/pnr.log" | sed 's/^Info: *//'
 echo "Fmax: $fmax MHz"
-# clocks/tick measured by tb_core: calm 198, worst real tick 792
-awk -v f="$fmax" 'BEGIN { printf "Latency: calm tick (198 clk) %.2f us, worst real tick (792 clk) %.2f us, of a 1000 us tick\n", 198/f, 792/f }'
+# clocks/tick (exact, tb_core): settled calm tick 3; otherwise 198 + 66·events (133 + 66·events if v settled)
+awk -v f="$fmax" 'BEGIN { printf "Latency: skipped calm tick (3 clk) %.3f us, unsettled tick (198 clk) %.2f us, worst real tick (792 clk) %.2f us, of a 1000 us tick\n", 3/f, 198/f, 792/f }'
 echo "Critical path (source lines):"
 awk '/Critical path report for clock/ {f=1} f && /Defined in/ {getline; print}' "$OUT/pnr.log" \
     | grep -oE "snn_(core|pkg)\.sv:[0-9]+" | uniq | sed 's/^/  /'

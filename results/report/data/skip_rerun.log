@@ -1,0 +1,11 @@
+122 test pushes × 8 controllers = 976 episodes
+wrote results/report/data
+BODIES: 120 test pushes × 6 bodies × 4 controllers = 2880 episodes
+wrote results/report/data/episodes_bodies_arm.csv
+1440 episodes
+sustained shift None  peak   7.44 auc   5.251 final   4.48
+sustained shift 8     peak  10.33 auc   4.699 final   0.43
+impact    shift None  peak  18.46 auc  13.132 final  14.32
+impact    shift 8     peak  14.39 auc   5.214 final   0.72
+press     shift None  peak  17.14 auc  48.824 final   2.80
+press     shift 8     peak  24.73 auc  63.046 final   0.41

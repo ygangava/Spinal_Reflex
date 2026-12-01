@@ -1,0 +1,26 @@
+tb_core: runs/golden/directed_skip/, 89 ticks
+---- coverage ----
+  state IDLE        90 clocks
+  state LEAK      3120 clocks
+  state WAIT        93 clocks
+  state ADD        260 clocks
+  state FIRE      3380 clocks
+  state OUT       3380 clocks
+  state DONE        89 clocks
+  events/tick  0:85  1:4  2-3:0  4-7:0  8+:0   <-- HOLE  (max 1)
+  spikes/tick  0:86  1:3  2-3:0  4+:0   <-- HOLE
+  neurons that ever fired   1 / 64 (neuron 63: 0)
+  ticks with repeated ch    0   <-- HOLE
+  back-to-back events       3
+  v saturation + / -        0   <-- HOLE / 0   <-- HOLE
+  acc clamp + / -           0   <-- HOLE / 0   <-- HOLE
+  v exactly at threshold    3
+  ev_valid && eot together  4
+  calm skip: LEAK skipped   41
+  calm skip: whole tick     37
+  calm skip after spikes    3
+---- perf (100 MHz) ----
+  clocks/tick: calm 3, mean 117.0, max 199 (= 1.99 us of a 1000 us tick)
+---- result ----
+PASS  89 ticks bit-exact (spike, acc, v), 0 assertion failures
+rtl/tb/tb_core.sv:376: $finish called at 104155 (1s)

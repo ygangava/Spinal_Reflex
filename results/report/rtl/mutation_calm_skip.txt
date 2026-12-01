@@ -1,0 +1,6 @@
+skip LEAK without checking settled       CAUGHT  clean: FAIL | dq0.001: FAIL | directed: FAIL | directed_skip: FAIL
+skip FIRE/OUT even with events           CAUGHT  clean: FAIL | dq0.001: FAIL | directed: FAIL | directed_skip: FAIL
+settled only checks the last neuron      CAUGHT  clean: FAIL | dq0.001: FAIL | directed: pass | directed_skip: FAIL
+spike not cleared on skipped tick        CAUGHT  clean: pass | dq0.001: pass | directed: pass | directed_skip: FAIL
+settled ignores v < ONE (equivalent)     missed  clean: pass | dq0.001: pass | directed: pass | directed_skip: pass
+settled starts 0 (perf only)             missed  clean: pass | dq0.001: pass | directed: pass | directed_skip: pass

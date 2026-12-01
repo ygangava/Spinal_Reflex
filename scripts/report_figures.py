@@ -230,22 +230,31 @@ def fig_rtl_latency(fmax):
     ax.plot(np.arange(len(clocks)) / 1000, clocks / fmax, color=COL["SNN fixed"], lw=0.8)
     ax.set_xlabel("time (s), golden clean episode")
     ax.set_ylabel(f"core busy time per tick (µs @ {fmax:.1f} MHz)")
-    ax.set_title("RTL latency per tick (measured in simulation)")
+    ax.set_title("RTL latency per tick (measured; calm ticks skipped)")
+    ax.set_yscale("log")
     ax = axes[1]
-    for name, mk in [("clean", "o"), ("dq0.001", "s"), ("directed", "^")]:
+    for name, mk in [("clean", "o"), ("dq0.001", "s"), ("directed", "^"), ("directed_skip", "v")]:
         T = read_csv(R / f"rtl/ticks_{name}.csv")
         e = np.array([int(r["events"]) for r in T]); c = np.array([int(r["clocks"]) for r in T])
         ax.scatter(e, c, s=10, marker=mk, label=name, alpha=0.6)
-    x = np.array([0, 260])
-    ax.plot(x, 198 + 66 * x, "k--", lw=0.8, label="198 + 66·events (exact)")
+    x = np.linspace(0, 260, 400)
+    ax.plot(x, 198 + 66 * x, "k--", lw=0.8, label="198 + 66·events (v not settled)")
+    ax.plot(x, 133 + 66 * x, "k:", lw=0.8, label="133 + 66·events (v settled: LEAK skipped)")
+    ax.scatter([0], [3], s=40, facecolors="none", edgecolors="k", label="3 clocks (settled, no events)")
+    ax.set_yscale("symlog", linthresh=200)
     ax.set_xlabel("input events in the tick")
     ax.set_ylabel("clocks")
-    ax.set_title("Cycle count is exact and linear in events")
+    ax.set_title("Cycle count: exact 3-case model")
     ax.legend(fontsize=8)
     ax = axes[2]
-    H = read_csv(DATA / "event_hist.csv")
-    e = np.array([int(r["events_per_tick"]) for r in H]); n = np.array([int(r["ticks"]) for r in H])
-    us = (198 + 66 * e) / fmax
+    hist = defaultdict(int)
+    for r in read_csv(DATA / "episodes.csv"):
+        if r["controller"] == "SNN fixed" and r.get("clock_hist"):
+            for item in r["clock_hist"].split(";"):
+                c, k = item.split(":")
+                hist[int(c)] += int(k)
+    e = np.array(sorted(hist)); n = np.array([hist[c] for c in e])
+    us = e / fmax
     order = np.argsort(us)
     cdf = np.cumsum(n[order]) / n.sum()
     ax.semilogx(us[order], cdf, color=COL["SNN fixed"])
@@ -253,7 +262,7 @@ def fig_rtl_latency(fmax):
     ax.text(1000, 0.5, " 1 ms tick budget ", color="r", fontsize=8, ha="right", transform=ax.get_xaxis_transform())
     ax.set_xlabel("core busy time per tick (µs)")
     ax.set_ylabel("fraction of ticks")
-    ax.set_title(f"All test episodes ({n.sum():,} ticks): max {us.max():.0f} µs")
+    ax.set_title(f"All test episodes ({n.sum():,} ticks): {100 * n[e == 3].sum() / n.sum():.0f}% skipped, max {us.max():.0f} µs")
     fig.tight_layout()
     save(fig, "06_rtl_latency")
 
@@ -269,15 +278,18 @@ def parse_pnr(p):
 
 def fig_synth():
     variants = [("first version\n(W_out 7 reads/clk)", R / "synth/ecp5_baseline_pre_rowrom_pnr.log"),
-                ("current\n(W_out row ROM)", R / "synth/ecp5/pnr.log"),
-                ("+ no v reset\n(estimate)", R / "synth/ecp5_noreset/pnr.log")]
+                ("W_out row ROM", R / "synth/ecp5_pre_skip/pnr.log"),
+                ("current\n(+ calm-tick skip)", R / "synth/ecp5/pnr.log"),
+                ("row ROM, no v reset\n(estimate)", R / "synth/ecp5_noreset/pnr.log"),
+                ("current,\narm ROMs", R / "synth/ecp5_arm/pnr.log"),
+                ("current + acc leak\n(arm ROMs)", R / "synth/ecp5_arm_leak8/pnr.log")]
     V = [(n, parse_pnr(p)) for n, p in variants if p.exists()]
-    fig, axes = plt.subplots(1, 4, figsize=(15, 3.8))
+    fig, axes = plt.subplots(1, 4, figsize=(21, 3.8))
     for ax, key, lab in [(axes[0], "LUT", "LUTs"), (axes[1], "FF", "flip-flops"), (axes[2], "DSP", "DSP multipliers"),
                          (axes[3], "Fmax", "Fmax (MHz)")]:
         vals = [v[key] for _, v in V]
-        bars = ax.bar(range(len(V)), vals, color=["#bbbbbb", COL["SNN fixed"], "#c5b0d5"][:len(V)])
-        ax.set_xticks(range(len(V)), [n for n, _ in V], fontsize=8)
+        bars = ax.bar(range(len(V)), vals, color=["#bbbbbb", "#c5b0d5", COL["SNN fixed"], "#dddddd", COL["SNN fixed"], "#e7298a"][:len(V)])
+        ax.set_xticks(range(len(V)), [n for n, _ in V], fontsize=7)
         ax.set_title(lab)
         for b, v in zip(bars, vals):
             ax.text(b.get_x() + b.get_width() / 2, v, f"{v:.0f}" if key != "Fmax" else f"{v:.1f}", ha="center", va="bottom", fontsize=8)
@@ -383,6 +395,48 @@ def fig_acc_leak():
     fig.suptitle("Experiment: leaky torque accumulators (acc −= acc >> s each tick), no retraining, test pushes", y=1.03)
     fig.tight_layout()
     save(fig, "10_acc_leak")
+
+
+def fig_acc_leak_val():
+    """10b: τ chosen on VALIDATION (seed 100, whole arm, arm SNN). Rule fixed before the run: weakest leak (largest τ)
+    with mean final contact offset ≤ 1 mm. Returns T11 lines."""
+    p = DATA / "acc_leak_arm_val.csv"
+    if not p.exists():
+        return []
+    rows = read_csv(p)
+    shifts = ["none", "10", "9", "8", "7", "6", "5"]
+    lab = ["∞", "1024", "512", "256", "128", "64", "32"]
+    m = lambda s, k, kind=None: np.mean([num(r[k]) for r in rows if r["shift"] == s and (kind is None or r["kind"] == kind)])
+    fin = [m(s, "contact_final_mm") for s in shifts]
+    pick = next(i for i in range(1, len(shifts)) if fin[i] <= 1.0)
+    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
+    axes[0].plot(range(len(shifts)), fin, "o-", color="k", label="all pushes")
+    axes[0].axhline(1.0, ls="--", color="gray", lw=1)
+    axes[0].text(len(shifts) - 1, 1.08, "1 mm rule", ha="right", fontsize=8, color="gray")
+    for ax, k, yl in [(axes[1], "contact_peak_mm", "peak contact displacement (mm)"),
+                      (axes[2], "contact_final_mm", "final offset (mm)")]:
+        for kind, c in zip(["sustained", "impact"], ["#d62728", "#1f77b4"]):
+            ax.plot(range(len(shifts)), [m(s, k, kind) for s in shifts], "o-", color=c, label=kind)
+        ax.set_ylabel(yl)
+    axes[0].set_ylabel("mean final offset (mm)")
+    for ax in axes:
+        ax.set_xticks(range(len(shifts)), lab)
+        ax.set_xlabel("acc leak time constant τ (ms)")
+        ax.axvline(pick, color="#e7298a", lw=6, alpha=0.18)
+        ax.legend(fontsize=8)
+    fig.suptitle(f"Choosing the accumulator leak on VALIDATION pushes (seed 100, all 6 bodies): "
+                 f"weakest leak with final offset ≤ 1 mm → τ = {lab[pick]} ms (shift {shifts[pick]})", y=1.03)
+    fig.tight_layout()
+    save(fig, "10b_acc_leak_val")
+    L = ["\n## T11. Acc leak τ chosen on validation (seed 100, arm SNN, all bodies); rule: weakest leak with final ≤ 1 mm\n",
+         "| τ (ms) | shift | final offset, all (mm) | sustained peak / final | impact peak / final | press hold (mm) |",
+         "|---|---|---|---|---|---|"]
+    for i, (s, l) in enumerate(zip(shifts, lab)):
+        b = "**" if i == pick else ""
+        L.append(f"| {b}{l}{b} | {s} | {b}{fin[i]:.2f}{b} | {m(s, 'contact_peak_mm', 'sustained'):.2f} / "
+                 f"{m(s, 'contact_final_mm', 'sustained'):.2f} | {m(s, 'contact_peak_mm', 'impact'):.2f} / "
+                 f"{m(s, 'contact_final_mm', 'impact'):.2f} | {m(s, 'hold_mm', 'press'):.2f} |")
+    return L
 
 
 # ---------------------------------------------------------------- 11. robustness (existing sweeps)
@@ -596,16 +650,18 @@ def energy_points():
         if f"MLP arm h{h}" in by:
             P.append(("Periodic MLP (hidden 1–64)", f"h={h}", 0, 35 * h, by[f"MLP arm h{h}"]))
     P.append(("Periodic MLP (hidden 1–64)", "h=64", 0, 2240, by["MLP arm"]))
-    for k in [3.0, 1.0, 0.3]:
+    for k in [3.0, 2.0, 1.5, 1.0, 0.3]:
         if f"Delta MLP arm k{k:g}" in by:
             P.append(("Delta MLP (threshold k)", f"k={k:g}", 0, avg(by[f"Delta MLP arm k{k:g}"]), by[f"Delta MLP arm k{k:g}"]))
     P.append(("Delta MLP (threshold k)", "k=0.1", 0, avg(by["Delta MLP arm"]), by["Delta MLP arm"]))
     snn = by["SNN fixed arm"]
-    P.append(("SNN (LIF), as built", "", avg(snn) + SNN_EAGER, 0, snn))
-    P.append(("SNN (LIF), calm ticks skipped", "", avg(snn), 0, snn))
-    if leak and "total_ops" in leak[0]:
-        P.append(("SNN + output leak, as built", "", avg(leak) + SNN_EAGER + 7, 0, leak))
-        P.append(("SNN + output leak, calm ticks skipped", "", avg(leak) + 7, 0, leak))
+    tw = lambda rr, k: sum(num(r[k]) * num(r["ticks"]) for r in rr) / sum(num(r["ticks"]) for r in rr)
+    P.append(("SNN (LIF), core before calm skip", "", tw(snn, "rtl_ops_noskip_mean"), 0, snn))
+    P.append(("SNN (LIF), current core (calm skip)", "", tw(snn, "rtl_ops_mean"), 0, snn))
+    P.append(("SNN (LIF), events + spikes only (ideal)", "", avg(snn), 0, snn))
+    if leak and "rtl_ops_mean" in leak[0]:
+        P.append(("SNN + output leak, current core", "", tw(leak, "rtl_ops_mean"), 0, leak))
+        P.append(("SNN + output leak, ideal", "", avg(leak) + 7, 0, leak))
     P.append(("Momentum observer (+ M(q), b from OSC)", "", 0, 112, by["Observer"]))
     return P, by["OSC"]
 
@@ -613,8 +669,9 @@ def energy_points():
 def fig_energy():
     P, osc = energy_points()
     style = {"Periodic MLP (hidden 1–64)": (COL["MLP"], "o", "-"), "Delta MLP (threshold k)": (COL["Delta MLP"], "s", "-"),
-             "SNN (LIF), as built": (COL["SNN fixed"], "D", ""), "SNN (LIF), calm ticks skipped": (COL["SNN fixed"], "d", ""),
-             "SNN + output leak, as built": ("#e7298a", "P", ""), "SNN + output leak, calm ticks skipped": ("#e7298a", "p", ""),
+             "SNN (LIF), core before calm skip": ("#c5b0d5", "D", ""), "SNN (LIF), current core (calm skip)": (COL["SNN fixed"], "D", ""),
+             "SNN (LIF), events + spikes only (ideal)": (COL["SNN fixed"], "d", ""),
+             "SNN + output leak, current core": ("#e7298a", "P", ""), "SNN + output leak, ideal": ("#e7298a", "p", ""),
              "Momentum observer (+ M(q), b from OSC)": (COL["Observer"], "^", "")}
     fig, axes = plt.subplots(1, 3, figsize=(17, 5))
     for ax, kind, key, yl in [(axes[0], "sustained", "contact_peak_mm", "sustained pushes: peak displacement (mm)"),
@@ -641,7 +698,7 @@ def fig_energy():
         ax.text(3.5e4, yo, "OSC alone (no reflex) ", va="bottom", ha="right", fontsize=8, color=COL["OSC"])
         ax.axvspan(1, 40, color="#e7298a", alpha=0.06, lw=0)
         if kind == "sustained":
-            ax.text(1.3, 0.5, "≤ 40 add-eq / tick:\nonly the SNN beats OSC", fontsize=8, color="#b0105f")
+            ax.text(1.3, 0.5, "≤ 40 add-eq / tick: only the SNN\n(events-only cost = mostly idle use)\nbeats OSC", fontsize=8, color="#b0105f")
         ax.set_xscale("log")
         ax.set_xlim(1, 4e4)
         ax.set_xlabel(f"arithmetic energy per 1 ms tick (add-equivalents; 1 MAC = {MAC_COST} adds, bar → {MAC_COST_HI})")
@@ -704,9 +761,12 @@ def tables(test, dev, V, C, fmax):
     L.append("\n## T4. SNN core in hardware\n")
     L.append("| Quantity | Value |")
     L.append("|---|---|")
-    L.append(f"| Clocks per tick | exactly 198 + 66 × events (validated every tick, 3 episodes) |")
+    L.append(f"| Clocks per tick | exactly: 3 if v settled and no events; 133 + 66·events if settled; else 198 + 66·events (validated every tick) |")
     L.append(f"| Fmax (ECP5-25F, nextpnr) | {fmax:.1f} MHz |")
-    L.append(f"| Latency, calm tick | {198 / fmax:.2f} µs |")
+    L.append(f"| Latency, skipped calm tick / unsettled tick | {3 / fmax * 1000:.0f} ns / {198 / fmax:.2f} µs |")
+    L.append(f"| Mean clocks per tick, test episodes (before → with calm skip) | "
+             f"{np.mean([num(r['rtl_clocks_mean_noskip']) for r in snn]):.0f} → {np.mean([num(r['rtl_clocks_mean']) for r in snn]):.0f} |")
+    L.append(f"| Ticks fully skipped (test episodes) | {100 * np.mean([num(r['skip_frac']) for r in snn]):.0f} % |")
     mx = max(int(r["rtl_clocks_max"]) for r in snn)
     L.append(f"| Latency, worst tick over all test episodes | {mx / fmax:.1f} µs ({mx} clocks) of 1000 µs |")
     L.append(f"| Mean busy fraction of the 1 ms tick | {np.mean([num(r['rtl_clocks_mean']) for r in snn]) / fmax / 10:.2f} % |")
@@ -721,11 +781,17 @@ def tables(test, dev, V, C, fmax):
     L.append("## T6. Verification\n")
     L.append("| Run | Ticks | Result |")
     L.append("|---|---|---|")
-    for name in ["clean", "dq0.001", "directed"]:
-        for log in [R / f"rtl/tb_core_{name}_plain.log", R / f"rtl/tb_core_{name}.log"]:
-            s = log.read_text()
-            m = re.search(r"^(PASS|FAIL).*$", s, re.M)
-            L.append(f"| {name}{' +eot_with_last' if not log.name.endswith('_plain.log') else ''} | | {m.group(0) if m else '?'} |")
+    for sub, names in [("rtl", ["clean", "dq0.001", "directed", "directed_skip", "directed_leak8"]),
+                       ("rtl_arm", ["link5_clean", "hand_clean", "link5_dq0.001",
+                                    "link5_clean_leak8", "hand_clean_leak8", "link5_dq0.001_leak8"])]:
+        for name in names:
+            for log in [R / f"{sub}/tb_core_{name}_plain.log", R / f"{sub}/tb_core_{name}.log"]:
+                if not log.exists():
+                    continue
+                s = log.read_text()
+                m = re.search(r"^(PASS|FAIL).*$", s, re.M)
+                arm = "arm " if sub == "rtl_arm" else ""
+                L.append(f"| {arm}{name}{' +eot_with_last' if not log.name.endswith('_plain.log') else ''} | | {m.group(0) if m else '?'} |")
     L.append(f"| tb_pkg | | {(R / 'rtl/tb_pkg.log').read_text().splitlines()[0]} |")
     (R / "tables.md").write_text("\n".join(L) + "\n")
     print("   tables.md")
@@ -760,6 +826,11 @@ def main():
         arm_tables(rows)
     if (DATA / "episodes_bodies_arm.csv").exists():
         fig_energy()
+    T11 = fig_acc_leak_val()
+    if T11:
+        with open(R / "tables.md", "a") as f:
+            f.write("\n".join(T11) + "\n")
+        print("   tables.md (+ T11)")
 
 
 if __name__ == "__main__":

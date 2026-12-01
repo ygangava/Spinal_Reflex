@@ -138,8 +138,16 @@ def output_step_fixed(acc, spike, w_out_q, acc_limit_q):
     return acc_new, ops
 
 
-def snn_step_fixed(v, acc, on, off, w_in_q, w_out_q, acc_limit_q):
-    """One full tick. Returns (v, acc, spike, ops)."""
+def acc_leak_fixed(acc, acc_shift):
+    """Output leak, start of every tick: acc -= acc >> s (floor shift, arithmetic). s = 0 → off (non-leaky acc).
+    Time constant ≈ 2**s ticks. Magnitude never grows, so no clamp needed. Floor → positive acc stalls at 0..2**s-1,
+    negative acc decays all the way to 0 (asymmetry ≤ 2**s - 1 LSB, negligible)."""
+    return acc - (acc >> acc_shift) if acc_shift else acc
+
+
+def snn_step_fixed(v, acc, on, off, w_in_q, w_out_q, acc_limit_q, acc_shift=0):
+    """One full tick. Returns (v, acc, spike, ops). ops excludes the 7-op acc leak (counted by the caller)."""
+    acc = acc_leak_fixed(acc, acc_shift)                          # 0. acc leak (before this tick's OUT adds)
     v_new, spike, ops1 = layer_step_fixed(v, on, off, w_in_q)
     acc_new, ops2 = output_step_fixed(acc, spike, w_out_q, acc_limit_q)
     ops = ops1+ops2
@@ -151,7 +159,7 @@ def snn_step_fixed(v, acc, on, off, w_in_q, w_out_q, acc_limit_q):
 class SNNFixedModel:
     """Quantized copy of an SNNModel. Holds int weights, the formats, and the float scales needed at the edges."""
 
-    def __init__(self, model: SNNModel, floor=None, fmt=FMT):
+    def __init__(self, model: SNNModel, floor=None, fmt=FMT, acc_shift=0):
         # Runs once, offline. Output = the integers that go in the FPGA's ROMs.
 
         # The shift leak only equals the trained neuron if beta is exactly 1 - 2**-4
@@ -185,6 +193,7 @@ class SNNFixedModel:
 
         # Kept for the reflex (encoder + final torque) and for export
         self.model, self.theta, self.fmt = model, theta, fmt
+        self.acc_shift = acc_shift                                      # output leak, 0 = off (see acc_leak_fixed)
 
 
 class SNNFixedReflex(Reflex):
@@ -214,7 +223,7 @@ class SNNFixedReflex(Reflex):
         on, off = self.enc.step(self.features.step(obs))          # host: float features → int counts
         fm = self.fm
         self.v, self.acc, spike, ops = snn_step_fixed(              # FPGA: one tick, integers only
-            self.v, self.acc, on, off, fm.w_in_q, fm.w_out_q, fm.acc_limit_q)
+            self.v, self.acc, on, off, fm.w_in_q, fm.w_out_q, fm.acc_limit_q, fm.acc_shift)
         self.ops_lazy.append(ops)
 
         for k, x in (("on", on), ("off", off), ("spike", spike), ("acc", self.acc), ("v", self.v)):
@@ -294,6 +303,7 @@ def export_golden(reflex: SNNFixedReflex, out_dir):
         f"localparam int ACC_W     = {fmt['acc']['total']};   // acc frac {fmt['acc']['frac']}",
         f"localparam int IN_SHIFT  = {fmt['v']['frac'] - fmt['w_in']['frac']};   // w_in << IN_SHIFT into v's LSB",
         f"localparam int LEAK_SHIFT = {LEAK_SHIFT};",
+        f"localparam int ACC_SHIFT = {getattr(fm, 'acc_shift', 0)};   // acc -= acc >>> ACC_SHIFT each tick, 0 = off",
     ])
     return out
 

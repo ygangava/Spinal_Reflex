@@ -2,6 +2,8 @@
 
   python -m scripts.report_acc_leak        → results/report/data/acc_leak.csv
   python -m scripts.report_acc_leak arm    → acc_leak_arm.csv: arm-trained SNN, pushes on every body, τ ∈ {∞, 256 ms}
+  python -m scripts.report_acc_leak val    → acc_leak_arm_val.csv: same, VALIDATION pushes (seed 100), full τ sweep.
+                                             τ is chosen here, never on test (rule: weakest leak with mean final ≤ 1 mm).
 
 Finding that motivates it (scripts.report_eval): after many pushes the arm ends up displaced (final error ≈ peak).
 The 7 accumulators never leak, and once the arm is still the send-on-delta encoder sends no events, so the held
@@ -29,13 +31,8 @@ def make(s, model=None):
     from reflex_snn.snn import SNNModel
     from reflex_snn.snn_fixed import SNNFixedModel, SNNFixedReflex
 
-    class LeakyAccReflex(SNNFixedReflex):
-        def compute(self, obs, priv=None):
-            if s is not None:
-                self.acc = self.acc - (self.acc >> s)          # floor shift, like a cheap hardware leak
-            return super().compute(obs, priv)
-
-    return LeakyAccReflex(SNNFixedModel(SNNModel.load(model or MODEL)))
+    # The leak now lives in the golden model (snn_fixed.acc_leak_fixed, acc_shift): same op, same place (tick start).
+    return SNNFixedReflex(SNNFixedModel(SNNModel.load(model or MODEL), acc_shift=s or 0))
 
 
 def run_one(job):
@@ -60,6 +57,10 @@ def run_one(job):
                auc_mm_s=float(e[on:].sum() * DT), final_mm=float(e[-1]),
                push_ops=float(np.mean(r.ops_lazy[on:p.end_tick])),
                total_ops=float(np.sum(r.ops_lazy)), ticks=len(r.ops_lazy))
+    from scripts.report_eval import rtl_cost
+    _, clocks, rops, _, _ = rtl_cost(r)
+    row.update(rtl_ops_mean=float(rops.mean()) + (7 if s is not None else 0),   # + the 7-joint acc leak every tick
+               rtl_clocks_mean=float(clocks.mean()))
     if kind == "press":
         hold_end = p.end_tick - p.rise_ticks
         row["hold_mm"] = float(e[hold_end - (p.dur_ticks - 2 * p.rise_ticks) // 4:hold_end].mean())
@@ -70,18 +71,24 @@ if __name__ == "__main__":
     import sys
     from dataclasses import replace
     from osc import DT
-    arm = len(sys.argv) > 1 and sys.argv[1] == "arm"
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    arm = mode in ("arm", "val")
     cases = [c for c in heldout_cases([200, 201], DT) if c[1] != "quiet"]
+    if mode == "val":                                   # validation pushes: same set the arm SNN was validated on
+        from scripts.mlp import development_cases
+        from disturbance import press_pushes
+        cases = development_cases([100], DT) + [(100, "press", p) for p in press_pushes(100, DT)]
     if arm:
         from scripts.report_eval import BODIES
         cases = [(sd, k, replace(p, body=b)) for b in BODIES for sd, k, p in cases]
-        SHIFTS = [None, 8]
+        SHIFTS = [None, 8] if mode == "arm" else [None, 10, 9, 8, 7, 6, 5]
     model = "models/snn_arm.npz" if arm else MODEL
     jobs = [(sd, k, p, s, model) for sd, k, p in cases for s in SHIFTS]
     print(f"{len(jobs)} episodes")
     rows = parallel(run_one, jobs, 8)
     keys = list(dict.fromkeys(k for r in rows for k in r))
-    with open(OUT / ("acc_leak_arm.csv" if arm else "acc_leak.csv"), "w", newline="") as f:
+    name = {"arm": "acc_leak_arm.csv", "val": "acc_leak_arm_val.csv"}.get(mode, "acc_leak.csv")
+    with open(OUT / name, "w", newline="") as f:
         w = csv.DictWriter(f, keys)
         w.writeheader()
         w.writerows(rows)

@@ -1,0 +1,285 @@
+
+
+Info: Logic utilisation before packing:
+Info:     Total LUT4s:      3444/24288    14%
+Info:         logic LUTs:   2608/24288    10%
+Info:         carry LUTs:    836/24288     3%
+Info:           RAM LUTs:      0/ 3036     0%
+Info:          RAMW LUTs:      0/ 6072     0%
+
+Info:      Total DFFs:      1900/24288     7%
+
+Info: Packing IOs..
+Info: Packing constants..
+Info: Packing carries...
+Info: Packing LUTs...
+Info: Packing LUT5-7s...
+Info: Packing FFs...
+Info:     286 FFs paired with LUTs.
+Info: Generating derived timing constraints...
+Info: Promoting globals...
+Info: Checksum: 0x3462be37
+
+Info: Device utilisation:
+Info: 	          TRELLIS_IO:       0/    197     0%
+Info: 	                DCCA:       0/     56     0%
+Info: 	              DP16KD:       4/     56     7%
+Info: 	          MULT18X18D:       0/     28     0%
+Info: 	              ALU54B:       0/     14     0%
+Info: 	             EHXPLLL:       0/      2     0%
+Info: 	             EXTREFB:       0/      1     0%
+Info: 	           PCSCLKDIV:       0/      2     0%
+Info: 	             IOLOGIC:       0/    128     0%
+Info: 	            SIOLOGIC:       0/     69     0%
+Info: 	                 GSR:       0/      1     0%
+Info: 	               JTAGG:       0/      1     0%
+Info: 	                OSCG:       0/      1     0%
+Info: 	               SEDGA:       0/      1     0%
+Info: 	                 DTR:       0/      1     0%
+Info: 	             USRMCLK:       0/      1     0%
+Info: 	             CLKDIVF:       0/      4     0%
+Info: 	           ECLKSYNCB:       0/     10     0%
+Info: 	             DLLDELD:       0/      8     0%
+Info: 	              DDRDLL:       0/      4     0%
+Info: 	             DQSBUFM:       0/      8     0%
+Info: 	     TRELLIS_ECLKBUF:       0/      8     0%
+Info: 	        ECLKBRIDGECS:       0/      2     0%
+Info: 	                DCSC:       0/      2     0%
+Info: 	                 GND:       1/      1   100%
+Info: 	          TRELLIS_FF:    1900/  24288     7%
+Info: 	                 VCC:       1/      1   100%
+Info: 	        TRELLIS_COMB:    3590/  24288    14%
+Info: 	        TRELLIS_RAMW:       0/   3036     0%
+
+Info: Placed 2 cells based on constraints.
+Info: Creating initial analytic placement for 3980 cells, random placement wirelen = 200595.
+Info:     at initial placer iter 0, wirelen = 606
+Info:     at initial placer iter 1, wirelen = 615
+Info:     at initial placer iter 2, wirelen = 582
+Info:     at initial placer iter 3, wirelen = 545
+Info: Running main analytical placer, max placement attempts per cell = 3775752.
+Info:     at iteration #1, type ALL: wirelen solved = 582, spread = 45758, legal = 47273; time = 0.06s
+Info:     at iteration #2, type ALL: wirelen solved = 2832, spread = 17863, legal = 19994; time = 0.07s
+Info:     at iteration #3, type ALL: wirelen solved = 5146, spread = 16068, legal = 18717; time = 0.06s
+Info:     at iteration #4, type ALL: wirelen solved = 6077, spread = 14767, legal = 16976; time = 0.06s
+Info:     at iteration #5, type ALL: wirelen solved = 7124, spread = 12481, legal = 15435; time = 0.06s
+Info:     at iteration #6, type ALL: wirelen solved = 7610, spread = 12176, legal = 15270; time = 0.06s
+Info:     at iteration #7, type ALL: wirelen solved = 7904, spread = 11942, legal = 14967; time = 0.06s
+Info:     at iteration #8, type ALL: wirelen solved = 8146, spread = 12213, legal = 14748; time = 0.05s
+Info:     at iteration #9, type ALL: wirelen solved = 8483, spread = 11608, legal = 14383; time = 0.05s
+Info:     at iteration #10, type ALL: wirelen solved = 8455, spread = 11417, legal = 14554; time = 0.05s
+Info:     at iteration #11, type ALL: wirelen solved = 8418, spread = 11291, legal = 14379; time = 0.05s
+Info:     at iteration #12, type ALL: wirelen solved = 8592, spread = 11453, legal = 14302; time = 0.05s
+Info:     at iteration #13, type ALL: wirelen solved = 8796, spread = 11440, legal = 14425; time = 0.05s
+Info:     at iteration #14, type ALL: wirelen solved = 8849, spread = 11736, legal = 14539; time = 0.05s
+Info:     at iteration #15, type ALL: wirelen solved = 8919, spread = 11867, legal = 14339; time = 0.05s
+Info:     at iteration #16, type ALL: wirelen solved = 9085, spread = 11658, legal = 13908; time = 0.05s
+Info:     at iteration #17, type ALL: wirelen solved = 9127, spread = 11949, legal = 14264; time = 0.05s
+Info:     at iteration #18, type ALL: wirelen solved = 9240, spread = 12091, legal = 14736; time = 0.05s
+Info:     at iteration #19, type ALL: wirelen solved = 9397, spread = 12331, legal = 14725; time = 0.05s
+Info:     at iteration #20, type ALL: wirelen solved = 9645, spread = 12213, legal = 14603; time = 0.05s
+Info:     at iteration #21, type ALL: wirelen solved = 9507, spread = 11947, legal = 14464; time = 0.05s
+Info: HeAP Placer Time: 1.50s
+Info:   of which solving equations: 1.03s
+Info:   of which spreading cells: 0.11s
+Info:   of which strict legalisation: 0.16s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 1223, wirelen = 13908
+Info:   at iteration #5: temp = 0.000000, timing cost = 737, wirelen = 12504
+Info:   at iteration #10: temp = 0.000000, timing cost = 864, wirelen = 12021
+Info:   at iteration #15: temp = 0.000000, timing cost = 852, wirelen = 11900
+Info:   at iteration #20: temp = 0.000000, timing cost = 854, wirelen = 11838
+Info:   at iteration #25: temp = 0.000000, timing cost = 850, wirelen = 11782
+Info:   at iteration #29: temp = 0.000000, timing cost = 848, wirelen = 11754 
+Info: SA placement time 3.10s
+
+Info: Max frequency for clock 'clk': 53.57 MHz (FAIL at 100.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 8 endpoint(s)
+Info:          + represents [1,8) endpoint(s)
+Info: [ -8668,  -7772) |********************+
+Info: [ -7772,  -6876) |*********************************+
+Info: [ -6876,  -5980) |**************************************************+
+Info: [ -5980,  -5084) |**********************************************************+
+Info: [ -5084,  -4188) |***+
+Info: [ -4188,  -3292) |*+
+Info: [ -3292,  -2396) |*************+
+Info: [ -2396,  -1500) |**********+
+Info: [ -1500,   -604) |***********************+
+Info: [  -604,    292) |************************************************************ 
+Info: [   292,   1188) |**********************************************************+
+Info: [  1188,   2084) |***********************************+
+Info: [  2084,   2980) |**************+
+Info: [  2980,   3876) |+
+Info: [  3876,   4772) |+
+Info: [  4772,   5668) |***+
+Info: [  5668,   6564) |*+
+Info: [  6564,   7460) |*+
+Info: [  7460,   8356) |**+
+Info: [  8356,   9252) |+
+Info: Checksum: 0x22235d84
+Info: Routing globals...
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 16877 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |      131        868 |  131   868 |     16104|       0.26       0.26|
+Info:       2000 |      211       1788 |   80   920 |     15241|       0.12       0.37|
+Info:       3000 |      301       2698 |   90   910 |     14392|       0.12       0.49|
+Info:       4000 |      418       3581 |  117   883 |     13699|       0.13       0.63|
+Info:       5000 |      576       4423 |  158   842 |     12894|       0.14       0.77|
+Info:       6000 |      712       5287 |  136   864 |     12151|       0.13       0.90|
+Info:       7000 |      818       6181 |  106   894 |     11313|       0.13       1.03|
+Info:       8000 |      938       7061 |  120   880 |     10488|       0.14       1.17|
+Info:       9000 |     1097       7902 |  159   841 |     10287|       0.15       1.31|
+Info:      10000 |     1250       8731 |  153   829 |      9496|       0.13       1.44|
+Info:      11000 |     1463       9510 |  213   779 |      8807|       0.15       1.59|
+Info:      12000 |     1621      10328 |  158   818 |      8087|       0.13       1.71|
+Info:      13000 |     1812      11108 |  191   780 |      7308|       0.10       1.82|
+Info:      14000 |     2009      11879 |  197   771 |      7343|       0.12       1.94|
+Info:      15000 |     2180      12699 |  171   820 |      6546|       0.15       2.09|
+Info:      16000 |     2377      13366 |  197   667 |      5862|       0.12       2.20|
+Info:      17000 |     2598      14029 |  221   663 |      5116|       0.10       2.31|
+Info:      18000 |     2845      14681 |  247   652 |      4442|       0.13       2.44|
+Info:      19000 |     3115      15336 |  270   655 |      3933|       0.16       2.60|
+Info:      20000 |     3392      15994 |  277   658 |      3548|       0.19       2.79|
+Info:      21000 |     3706      16654 |  314   660 |      3024|       0.16       2.95|
+Info:      22000 |     4024      17336 |  318   682 |      2591|       0.18       3.13|
+Info:      23000 |     4305      18047 |  281   711 |      1931|       0.17       3.30|
+Info:      24000 |     4473      18841 |  168   794 |      1236|       0.28       3.59|
+Info:      25000 |     4495      19752 |   22   911 |       272|       0.28       3.87|
+Info:      25279 |     4500      20012 |    5   260 |         0|       0.10       3.97|
+Info: Routing complete.
+Info: Router1 time 3.97s
+Info: Checksum: 0x05b2488c
+
+Info: Critical path report for clock 'clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  5.61  5.61 Source w_in_rom.0.1.DOA2
+Info:    routing  2.39  8.00 Net w_rd[6] (6,25) -> (10,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.A
+Info:                          Defined in:
+Info:                               rtl/rtl_snn/snn_core.sv:49.17
+Info:      logic  0.45  8.44 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  8.44 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_COUT_CCU2C_CIN$CCU2_FCI_INT (10,11) -> (10,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  8.44 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  8.44 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_COUT_CCU2C_CIN_COUT (10,11) -> (10,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/rtl_snn/snn_pkg.sv:63.18-63.33
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.52 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0.FCO
+Info:    routing  0.00  8.52 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_FCI_INT (10,11) -> (10,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCI
+Info:      logic  0.00  8.52 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1.FCO
+Info:    routing  0.00  8.52 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT_CIN (10,11) -> (10,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/rtl_snn/snn_pkg.sv:63.18-63.33
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  8.59 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB0.FCO
+Info:    routing  0.00  8.59 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT$CCU2_FCI_INT (10,11) -> (10,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB1.FCI
+Info:      logic  0.00  8.59 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN_CCU2C_COUT$CCU2_COMB1.FCO
+Info:    routing  0.00  8.59 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1_CIN (10,11) -> (10,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/rtl_snn/snn_pkg.sv:63.18-63.33
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.44  9.03 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_S1$CCU2_COMB0.F
+Info:    routing  1.35  10.38 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0[0] (10,11) -> (12,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.A
+Info:                          Defined in:
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.45  10.82 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  10.82 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (12,10) -> (12,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  10.82 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  10.82 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (12,10) -> (12,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/rtl_snn/snn_pkg.sv:66.13-66.26
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  10.89 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  10.89 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (12,10) -> (12,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  10.89 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  10.89 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (12,10) -> (13,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCI
+Info:                          Defined in:
+Info:                               rtl/rtl_snn/snn_pkg.sv:66.13-66.26
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.07  10.97 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB0.FCO
+Info:    routing  0.00  10.97 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_FCI_INT (13,10) -> (13,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCI
+Info:      logic  0.00  10.97 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN$CCU2_COMB1.FCO
+Info:    routing  0.00  10.97 Net $nextpnr_CCU2C_20$CIN (13,10) -> (13,10)
+Info:                          Sink $nextpnr_CCU2C_20$CCU2_COMB0.FCI
+Info:      logic  0.44  11.41 Source $nextpnr_CCU2C_20$CCU2_COMB0.F
+Info:    routing  0.21  11.62 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT (13,10) -> (13,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_LUT4_D.D
+Info:                          Defined in:
+Info:                               rtl/rtl_snn/snn_pkg.sv:66.13-66.26
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/arith_map_ccu2c.v:74.7-80.4
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/ccu2c_sim.vh:9.9-9.13
+Info:      logic  0.24  11.86 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_LUT4_D.F
+Info:    routing  0.76  12.62 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_B0_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1[4] (13,10) -> (9,10)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_LUT4_D_Z_LUT4_Z.D
+Info:                          Defined in:
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  12.86 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_CCU2C_S1_S0_CCU2C_A0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_LUT4_D_Z_LUT4_Z.F
+Info:    routing  0.73  13.58 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z[4] (9,10) -> (13,11)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_Z_1.D
+Info:                          Defined in:
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.24  13.82 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_Z_1.F
+Info:    routing  1.59  15.41 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0[4] (13,11) -> (27,17)
+Info:                          Sink settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_D.M
+Info:                          Defined in:
+Info:                               /Users/yashgangavarapu/tools/oss-cad-suite/libexec/../share/yosys/lattice/cells_map_trellis.v:108.23-108.24
+Info:      logic  0.26  15.66 Source settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_D.OFX
+Info:    routing  0.99  16.65 Net settle_run_LUT4_B_Z_LUT4_Z_1_D_CCU2C_B1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S1_CCU2C_B0_S1_LUT4_Z_B_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_S0_S1_LUT4_C_Z_CCU2C_S1_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_D_Z_PFUMX_BLUT_Z (27,17) -> (28,20)
+Info:                          Sink v_mem[47]_TRELLIS_FF_Q_23.M
+Info:      setup  0.00  16.65 Source v_mem[47]_TRELLIS_FF_Q_23.M
+Info: 8.64 ns logic, 8.02 ns routing
+
+Warning: Max frequency for clock 'clk': 60.05 MHz (FAIL at 100.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: times are in ps
+Info:          * represents 13 endpoint(s)
+Info:          + represents [1,13) endpoint(s)
+Info: [ -6652,  -5875) |*********************+
+Info: [ -5875,  -5098) |************************************************************ 
+Info: [ -5098,  -4321) |*************************+
+Info: [ -4321,  -3544) |+
+Info: [ -3544,  -2767) |+
+Info: [ -2767,  -1990) |**+
+Info: [ -1990,  -1213) |****+
+Info: [ -1213,   -436) |******+
+Info: [  -436,    341) |****+
+Info: [   341,   1118) |***+
+Info: [  1118,   1895) |****************************+
+Info: [  1895,   2672) |*****************************************************+
+Info: [  2672,   3449) |**********************************+
+Info: [  3449,   4226) |***+
+Info: [  4226,   5003) | 
+Info: [  5003,   5780) |*+
+Info: [  5780,   6557) |*+
+Info: [  6557,   7334) |**+
+Info: [  7334,   8111) |*+
+Info: [  8111,   8888) |+
+1 warning, 0 errors
+
+Info: Program finished normally.
