@@ -602,6 +602,31 @@ def fig_arm_overall(rows):
     save(fig, "13_arm_overall")
 
 
+def fig_arm_overall_simple(rows):
+    """13b: same as 13 but only the final versions, plain names (poster). All on the whole arm (test pushes on
+    link3–link7 + hand). Learned models = arm-trained; SNN = arm SNN with the output leak (τ 256 ms)."""
+    cs = [("OSC", "OSC alone"), ("Oracle", "Oracle"), ("Observer", "Observer"), ("MLP arm", "Periodic MLP"),
+          ("Delta MLP arm", "Delta MLP"), ("SNN fixed arm + leak", "SNN")]
+    metrics = [("contact_peak_mm", "peak contact-point\ndisplacement (mm)"), ("contact_auc_mm_s", "contact displacement\narea (mm·s)"),
+               ("contact_final_mm", "final contact offset (mm)"), ("joint_peak_rad", "peak joint error |q−q0| (rad)")]
+    m = {k: group_mean(rows, k, by=("kind", "controller")) for k, _ in metrics}
+    fig, axes = plt.subplots(1, len(metrics), figsize=(18, 4.6))
+    w = 0.8 / len(cs)
+    for ax, (key, lab) in zip(axes, metrics):
+        for i, (c, name) in enumerate(cs):
+            x = np.arange(3) + (i - len(cs) / 2 + 0.5) * w
+            ax.bar(x, [m[key].get((k, c), np.nan) for k in KINDS], w, color=color(c), label=name, lw=0)
+        ax.set_xticks(range(3), KINDS, fontsize=12)
+        ax.set_title(lab, fontsize=13)
+        if key == "contact_auc_mm_s":
+            ax.set_yscale("log")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=len(cs), fontsize=12, bbox_to_anchor=(0.5, -0.1), frameon=False)
+    fig.suptitle("Whole arm: every test push on every body (link3–link7 + hand), mean", y=1.03, fontsize=14)
+    fig.tight_layout()
+    save(fig, "13b_arm_overall_simple")
+
+
 def arm_tables(rows):
     cs = ctrl_list(rows)
     L = ["\n## T7. Whole arm (test pushes on link3–link7 + hand), mean over all bodies\n",
@@ -823,6 +848,7 @@ def main():
         rows = arm_rows()
         fig_bodies(rows)
         fig_arm_overall(rows)
+        fig_arm_overall_simple(rows)
         arm_tables(rows)
     if (DATA / "episodes_bodies_arm.csv").exists():
         fig_energy()

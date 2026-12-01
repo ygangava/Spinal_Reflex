@@ -105,7 +105,7 @@ Other targets (synthesis only, current core): see `synth/ice40/stat.txt`, `synth
 | Periodic MLP arm | 0.48 | 0.00 | 11.07 | 2.50 | 0.03 | 0.44 | 2240 |
 | Delta MLP arm (event-driven) | 0.73 | 0.15 | 11.19 | 2.65 | 0.23 | 1.20 | 397 |
 | SNN fixed arm | 7.25 | 4.02 | 17.19 | 11.35 | 12.10 | 16.92 | 684 |
-| SNN fixed arm + leak | 10.42 | 0.38 | 14.17 | — | 0.59 | 24.41 | 685 |
+| SNN fixed arm + leak | 10.42 | 0.38 | 14.17 | 4.75 | 0.59 | 24.41 | 685 |
 
 ## T8. Sustained pushes per body: peak contact-point displacement (mm) / final offset (mm)
 

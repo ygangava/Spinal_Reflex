@@ -51,8 +51,10 @@ def run_one(job):
         mujoco.mj_kinematics(osc.m, d2)
         pos[t] = d2.xipos[bid]
     contact = 1000 * np.linalg.norm(pos - pos[0], axis=1)
+    jerr = np.linalg.norm(log["q"] - log["q"][0], axis=1)              # same metrics as scripts.report_eval
     row = dict(seed=seed, kind=kind, push_id=p.push_id, body=p.body, contact_peak_mm=float(contact[on:].max()),
-               contact_final_mm=float(contact[-1]), shift="none" if s is None else s,
+               contact_final_mm=float(contact[-1]), contact_auc_mm_s=float(contact[on:].sum() * DT),
+               joint_peak_rad=float(jerr[on:].max()), joint_final_rad=float(jerr[-1]), shift="none" if s is None else s,
                tau_ms="inf" if s is None else 2**s, peak_mm=float(e[on:].max()),
                auc_mm_s=float(e[on:].sum() * DT), final_mm=float(e[-1]),
                push_ops=float(np.mean(r.ops_lazy[on:p.end_tick])),
