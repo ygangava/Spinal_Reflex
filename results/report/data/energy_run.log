@@ -1,0 +1,2 @@
+BODIES: 120 test pushes × 6 bodies × 8 controllers = 5760 episodes
+wrote results/report/data/episodes_energy.csv

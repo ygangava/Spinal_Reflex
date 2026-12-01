@@ -281,8 +281,14 @@ module tb_core;
 
     // ================= TEST =================
     int n_ev, clocks, nz;
+    string csv_path;
+    int csv_fd = 0;                                 // +csv=<file>: per-tick log (tick, events, spikes, clocks)
     initial begin
         void'($value$plusargs("maxerr=%d", max_err));
+        if ($value$plusargs("csv=%s", csv_path)) begin
+            csv_fd = $fopen(csv_path, "w");
+            $fwrite(csv_fd, "tick,events,spikes,clocks\n");
+        end
         eot_with_last = $test$plusargs("eot_with_last");
         $readmemh({`GOLDEN_DIR, "events.hex"}, g_events);
         $readmemh({`GOLDEN_DIR, "spike.hex"},  g_spike);
@@ -310,7 +316,9 @@ module tb_core;
             clocks_sum += clocks;
             if (clocks > clocks_max) clocks_max = clocks;
             if (n_ev == 0 && clocks_calm < 0) clocks_calm = clocks;
+            if (csv_fd) $fwrite(csv_fd, "%0d,%0d,%0d,%0d\n", t, n_ev, $countones(spike), clocks);
         end
+        if (csv_fd) $fclose(csv_fd);
 
         // episode boundary: reset must clear v, acc, spike and return to IDLE
         rst_n <= 1'b0;

@@ -1,0 +1,1 @@
+{"seeds": [200, 201], "controllers": ["OSC", "High-KP OSC", "Oracle", "Observer", "MLP", "Delta MLP", "SNN", "SNN fixed"], "n_pushes": 122}

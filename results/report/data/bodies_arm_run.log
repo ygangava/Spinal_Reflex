@@ -1,0 +1,2 @@
+BODIES: 120 test pushes × 6 bodies × 4 controllers = 2880 episodes
+wrote results/report/data/episodes_bodies_arm.csv

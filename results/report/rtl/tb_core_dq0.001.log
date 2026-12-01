@@ -1,0 +1,23 @@
+tb_core: runs/golden/dq0.001/, 2037 ticks
+---- coverage ----
+  state IDLE      2038 clocks
+  state LEAK    132405 clocks
+  state WAIT      2209 clocks
+  state ADD      11180 clocks
+  state FIRE    132405 clocks
+  state OUT     132405 clocks
+  state DONE      2037 clocks
+  events/tick  0:1955  1:54  2-3:10  4-7:16  8+:2  (max 9)
+  spikes/tick  0:1987  1:12  2-3:14  4+:24
+  neurons that ever fired   37 / 64 (neuron 63: 1)
+  ticks with repeated ch    10
+  back-to-back events       171
+  v saturation + / -        0   <-- HOLE / 0   <-- HOLE
+  acc clamp + / -           0   <-- HOLE / 0   <-- HOLE
+  v exactly at threshold    0   <-- HOLE
+  ev_valid && eot together  82
+---- perf (100 MHz) ----
+  clocks/tick: calm 198, mean 203.6, max 792 (= 7.92 us of a 1000 us tick)
+---- result ----
+PASS  2037 ticks bit-exact (spike, acc, v), 0 assertion failures
+rtl/tb/tb_core.sv:344: $finish called at 4146825 (1s)

@@ -1,0 +1,12 @@
+floor leak (no +8)                 CAUGHT  clean: FAIL[v] | directed: FAIL[v]
+fire uses > not >=                 CAUGHT  clean: pass | directed: FAIL[spike,acc]
+no v saturation (wraps)            CAUGHT  clean: pass | directed: FAIL[spike,acc,v]
+no acc clamp                       CAUGHT  clean: pass | directed: FAIL[acc,assertions/A5]
+pipeline: wrong neuron (p_i+1)     CAUGHT  clean: FAIL[spike,acc,v] | directed: FAIL[spike,acc,v]
+OUT ignores spike                  CAUGHT  clean: FAIL[acc] | directed: FAIL[acc]
+W_out joints reversed              CAUGHT  clean: FAIL[acc] | directed: FAIL[acc]
+e not latched (live ev_ch)         CAUGHT  clean: FAIL[spike,acc,v] | directed: FAIL[v]
+ev_ready also in IDLE              CAUGHT  clean: FAIL[assertions/A6] | directed: FAIL[assertions/A6]
+eot beats event                    CAUGHT  clean: pass | directed: WATCHDOG
+FIRE forgets subtract              CAUGHT  clean: FAIL[spike,acc,v] | directed: FAIL[spike,acc,v]
+LEAK pass skipped                  CAUGHT  clean: FAIL[spike,acc,v] | directed: FAIL[v]

@@ -1,0 +1,2 @@
+PASS  tb_pkg: 40 checks
+rtl/tb/tb_pkg.sv:99: $finish called at 0 (1s)
